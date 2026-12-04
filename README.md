@@ -32,6 +32,7 @@ The quickstart, the "How it works" section and the demo follow the repository
 Most sentences in those sections are sentences of that README or SPEC.
 
 - **At each release**, search `index.html`, `llms.txt` and `assets/js/cases.js` for `0.1.0-alpha.1` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
+- **When a CSS or JS file changes**, change the number after `?v=` in `index.html` (four lines in the head) and `404.html` (two lines). Browsers keep those files for a while, and GitHub Pages tells them to for 10 minutes. With an old script the new page shows an empty demo.
 - **No `pip install` and no `cargo install zerotrust`.** zerotrust is not on PyPI or crates.io, and the packages with that name there are from other people.
 - **"Today" and "Tomorrow"** under the demo are the README table and the stages of SPEC.md that are not built. When a stage ships, move its row.
 

@@ -692,7 +692,7 @@
         sealed,
         first: new Map([[POLICY, policy], ...project.files.map((file) => [file.path, file.text])]),
         now: new Map([[POLICY, policy], ...project.files.map((file) => [file.path, file.text])]),
-        open: POLICY,
+        open: sealed.length ? project.files.find((file) => file.sealed).path : POLICY,
         failed: false,
       };
     });
