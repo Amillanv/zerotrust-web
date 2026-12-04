@@ -421,6 +421,17 @@ h1 {
 }
 .install .more:hover { color: var(--ink); }
 
+.install-2 { margin-top: calc(var(--row) * 2); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+.install-2 a { text-decoration: none; }
+.install-2 a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.install-2 .more {
+  /* margin-left: 4ch; */
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.install-2 .more:hover { color: var(--ink); }
+
 /* The field. Cells are drawn by main.js, which also drives their brightness;
    each cell is one [0] and a space. The opacity on `.field i` is how bright a mark is
    at rest: change it here and main.js picks it up. */
