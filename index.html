@@ -19,6 +19,7 @@
   <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css">
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/cases.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -37,7 +38,7 @@
   <meta property="og:image:alt" content="[0] ZEROTRUST — Nothing assumed. Everything traceable.">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- EDIT BEFORE LAUNCH: the GitHub URL below (and the three other places it appears in this file). -->
+  <!-- AT EACH RELEASE: search this file for "0.1.0-alpha.1" and update each place. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -60,7 +61,11 @@
         "applicationCategory": "DeveloperApplication",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "sameAs": ["https://github.com/zerotrust-cli/zerotrust"]
+        "softwareVersion": "0.1.0-alpha.1",
+        "operatingSystem": "macOS (Apple Silicon), Linux (x86-64, ARM64)",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "downloadUrl": "https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1",
+        "sameAs": ["https://github.com/Amillanv/zerotrust"]
       }
     ]
   }
@@ -75,7 +80,7 @@
       <div class="brand">
         <a class="sig" href="#top">[0]<span class="sig-word"> ZEROTRUST</span></a>
         <!-- Release stage. Change the word here, or delete the line to drop the tag. -->
-        <span class="stage">alpha</span>
+        <a class="stage" href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener" title="v0.1.0-alpha.1">alpha</a>
       </div>
 
       <nav class="nav" aria-label="Sections">
@@ -87,7 +92,7 @@
       </nav>
 
       <div class="tools">
-        <a class="ext" href="https://github.com/zerotrust-cli/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="ext" href="https://github.com/Amillanv/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
         <div class="swatches" role="group" aria-label="Color theme">
           <button type="button" class="swatch swatch-chalk" data-set-theme="chalk" aria-pressed="false" title="Chalk"><span class="vh">Chalk theme</span></button>
           <button type="button" class="swatch swatch-carbon" data-set-theme="carbon" aria-pressed="false" title="Carbon"><span class="vh">Carbon theme</span></button>
@@ -110,8 +115,8 @@
           <div class="hero-type">
             <h1 id="intro-title" data-type="lines"><span class="nb">Zero-trust</span> engineering without zero-trust psychology</h1>
             <p class="lead" data-type="block">Scientific integrity infrastructure for AI-assisted research.</p>
-            <!-- EDIT BEFORE LAUNCH: install command (also in Quickstart step 01). -->
-            <p class="install" data-type="block"><code><span class="prompt" aria-hidden="true">$ </span>pip install zerotrust-cli</code><button type="button" class="copy" data-copy="pip install zerotrust-cli" aria-label="Copy install command">copy</button></p>
+            <!-- The release. zerotrust is not on PyPI or crates.io: do not put a `pip install` line here. -->
+            <p class="install" data-type="block"><a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener">v0.1.0-alpha.1 <span aria-hidden="true">↗</span></a><a class="more" href="#quickstart">install <span aria-hidden="true">↓</span></a></p>
           </div>
 
           <dl class="props">
@@ -135,42 +140,43 @@
         </div>
       </div>
 
-      <!-- <div class="wrap block split">
+      <!-- The words of this section come from the README of the repository. -->
+      <div class="wrap block split">
         <div class="split-head">
-          <p class="label">01.1 <span class="slash">/</span> The evidence chain</p>
-          <h2>One result. Four things it has to answer for.</h2>
-          <p>AI-assisted research produces results faster than anyone can check where they came from. ZEROTRUST binds each result to the evidence that produced it, so the binding can be verified independently, without taking the author, the model or the platform on faith.</p>
+          <p class="label">01.1 <span class="slash">/</span> How it works</p>
+          <h2>The agent must not control the evidence that judges its work.</h2>
+          <p>The same agent can write the acquisition code, modify the data, train the model, implement the evaluation and report the results. That is an enormous concentration of trust.</p>
         </div>
 
         <ol class="classes">
           <li>
             <span class="n">01</span>
-            <h3>data</h3>
-            <p>The exact bytes that went in. Not a later, tidier copy.</p>
-            <code>digest matches authenticated manifest</code>
+            <h3>policy</h3>
+            <p>The owner names the protected files in a policy: data, ground truth, evaluation code.</p>
+            <code>zerotrust.yaml</code>
           </li>
           <li>
             <span class="n">02</span>
-            <h3>code</h3>
-            <p>The exact source revision that ran.</p>
-            <code>source revision matches manifest</code>
+            <h3>seal</h3>
+            <p>zerotrust makes the hashes of those files, and the owner signs them and the policy.</p>
+            <code>zerotrust seal</code>
           </li>
           <li>
             <span class="n">03</span>
-            <h3>execution</h3>
-            <p>A signed record of the run that actually happened.</p>
-            <code>signed run record authenticated</code>
+            <h3>anchor</h3>
+            <p>The seal goes into the anchor: a folder outside the project. A list of hashes in the project cannot do this, because an agent can write that list.</p>
+            <code>--anchor &lt;folder&gt;</code>
           </li>
           <li>
             <span class="n">04</span>
-            <h3>evaluation</h3>
-            <p>The evaluation behind the number being reported.</p>
-            <code>evaluation record authenticated</code>
+            <h3>verify</h3>
+            <p>zerotrust compares the project with the newest seal. An honest user sees one line.</p>
+            <code>PASS · FAIL · ERROR</code>
           </li>
         </ol>
       </div>
 
-      <div class="band">
+      <!-- <div class="band">
         <div class="wrap band-grid">
           <p class="label">01.2 <span class="slash">/</span> The honest limit</p>
           <h2>Provenance <span class="neq">≠</span> scientific validity.</h2>
@@ -192,44 +198,53 @@
           <p>One mark. Native to the terminal. Built to stay small.</p>
         </div>
 
-        <!-- EDIT BEFORE LAUNCH: these commands follow the brand sheet's illustrative CLI.
-             Replace them with the real install line and subcommands. -->
+        <!-- These are the commands of the README at v0.1.0-alpha.1, with their real output. -->
         <ol class="steps">
           <li class="step">
             <div class="step-copy">
               <span class="n">01</span>
               <h3>Install</h3>
-              <p>A single command-line tool. Plain ASCII output, no color dependency.</p>
+              <p>To build from source, you need Rust 1.85. zerotrust is not on crates.io or PyPI: the packages with that name there are from other people. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.1/README.md#install" rel="noopener">Release files, with the hash check <span aria-hidden="true">↗</span></a></p>
             </div>
             <div class="code">
-              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>pip install zerotrust-cli</span></code></pre>
-              <button type="button" class="copy" data-copy="pip install zerotrust-cli" aria-label="Copy install command">copy</button>
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>git clone --branch v0.1.0-alpha.1 https://github.com/Amillanv/zerotrust</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>cargo install --locked --path zerotrust</span></code></pre>
+              <button type="button" class="copy" data-copy="git clone --branch v0.1.0-alpha.1 https://github.com/Amillanv/zerotrust &amp;&amp; cargo install --locked --path zerotrust" aria-label="Copy install commands">copy</button>
             </div>
           </li>
 
           <li class="step">
             <div class="step-copy">
               <span class="n">02</span>
-              <h3>Record</h3>
-              <p>Wrap the command that produces your result. The data, code, run and evaluation are bound into one signed bundle.</p>
+              <h3>Policy</h3>
+              <p>In the project, make the policy. Then name the protected paths in <code>zerotrust.yaml</code>.</p>
             </div>
             <div class="code">
-              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust run -- python analysis.py</span><span class="out">[0] Bound 4 artifact classes.
-    Wrote ./result.zt</span></code></pre>
-              <button type="button" class="copy" data-copy="zerotrust run -- python analysis.py" aria-label="Copy record command">copy</button>
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust init</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>echo "  data/: immutable" &gt;&gt; zerotrust.yaml</span></code></pre>
+              <button type="button" class="copy" data-copy="zerotrust init" aria-label="Copy policy command">copy</button>
             </div>
           </li>
 
           <li class="step">
             <div class="step-copy">
               <span class="n">03</span>
-              <h3>Verify</h3>
-              <p>Hand the bundle to a co-author, a reviewer or a CI job. Same evidence, same verdict. <a href="#demo">Watch it run <span aria-hidden="true">↓</span></a></p>
+              <h3>Seal</h3>
+              <p>Put your public key into the anchor: a folder outside the project. Then make a seal. <code>ssh-keygen</code> asks for your passphrase. zerotrust does not read the key file.</p>
             </div>
             <div class="code">
-              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./result.zt</span><span class="out">[0] Provenance verified for 4 artifact classes.
-    This does not establish scientific validity.</span></code></pre>
-              <button type="button" class="copy" data-copy="zerotrust verify ./result.zt" aria-label="Copy verify command">copy</button>
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust init --anchor &lt;anchor&gt; --key ~/.ssh/id_ed25519.pub</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust seal --anchor &lt;anchor&gt; --key ~/.ssh/id_ed25519</span><span class="out">seal 1 is in the anchor. Protected files: 1. Key: SHA256:...</span></code></pre>
+              <button type="button" class="copy" data-copy="zerotrust seal --anchor &lt;anchor&gt; --key ~/.ssh/id_ed25519" aria-label="Copy seal command">copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-copy">
+              <span class="n">04</span>
+              <h3>Verify</h3>
+              <p>Examine the project at each later time. A check that did not run is not a pass. <a href="#demo">Watch it run <span aria-hidden="true">↓</span></a></p>
+            </div>
+            <div class="code">
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify --anchor &lt;anchor&gt;</span><span class="out">PASS seal 1 SHA256:...</span></code></pre>
+              <button type="button" class="copy" data-copy="zerotrust verify --anchor &lt;anchor&gt;" aria-label="Copy verify command">copy</button>
             </div>
           </li>
         </ol>
@@ -246,116 +261,76 @@
 
         <div class="section-head">
           <h2 id="demo-title">Go on. Try to fake a result.</h2>
-          <p>This bundle binds one reported result to its data, code, run and evaluation. Change anything: a number, a row, a single character. Verification fails loudly, in plain text.</p>
+          <p>Five projects. In each one the owner sealed the evidence: the data, and the code that judges the result. Play the agent and change anything. <code>verify</code> answers in one line.</p>
         </div>
+
+        <!-- The projects and the wording of the demo are in assets/js/cases.js. -->
+        <div class="cases" id="cases" role="group" aria-label="Example project"></div>
+        <p class="case-about" id="case-about"></p>
 
         <div class="lab" id="lab">
           <div class="bundle">
             <div class="bundle-head">
-              <span>result.zt</span>
-              <span>Evidence bundle</span>
+              <span id="case-root">project/</span>
+              <span>The project</span>
             </div>
 
-            <div class="tabs" role="tablist" aria-label="Files in the evidence bundle">
-              <button type="button" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true">data</button>
-              <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">code</button>
-              <button type="button" role="tab" id="tab-execution" aria-controls="panel-execution" aria-selected="false" tabindex="-1">execution</button>
-              <button type="button" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1">evaluation</button>
-              <button type="button" role="tab" id="tab-manifest" aria-controls="panel-manifest" aria-selected="false" tabindex="-1">manifest</button>
-            </div>
+            <div class="tabs" role="tablist" aria-label="Files of the project" id="file-tabs"></div>
 
-            <div class="tabpanel" role="tabpanel" id="panel-data" aria-labelledby="tab-data">
-              <label for="file-data">trials.csv</label>
-              <textarea id="file-data" data-file="data" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">id,arm,baseline,week12
-001,treatment,7.9,6.1
-002,control,8.1,7.8
-003,treatment,8.4,6.6
-004,control,7.7,7.5
-005,treatment,8.0,7.9
-006,control,8.3,8.0
-</textarea>
-            </div>
-
-            <div class="tabpanel" role="tabpanel" id="panel-code" aria-labelledby="tab-code">
-              <label for="file-code">analysis.py</label>
-              <textarea id="file-code" data-file="code" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">import pandas as pd
-
-df = pd.read_csv("trials.csv")
-df["change"] = df.week12 - df.baseline
-
-effect = df.groupby("arm").change.mean()
-print(round(effect.treatment - effect.control, 2))
-</textarea>
-            </div>
-
-            <div class="tabpanel" role="tabpanel" id="panel-execution" aria-labelledby="tab-execution">
-              <label for="file-execution">run.json</label>
-              <textarea id="file-execution" data-file="execution" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
-  "command": "python analysis.py",
-  "started": "2026-12-03T09:41:07Z",
-  "host": "lab-node-04",
-  "exit_code": 0,
-  "stdout": "-0.97"
-}
-</textarea>
-            </div>
-
-            <div class="tabpanel" role="tabpanel" id="panel-evaluation" aria-labelledby="tab-evaluation">
-              <label for="file-evaluation">eval.json</label>
-              <textarea id="file-evaluation" data-file="evaluation" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
-  "metric": "mean_difference",
-  "value": -0.97,
-  "n": 6
-}
-</textarea>
-            </div>
-
-            <div class="tabpanel" role="tabpanel" id="panel-manifest" aria-labelledby="tab-manifest">
-              <label for="file-manifest">manifest.json <span id="sig-note">signed</span></label>
-              <textarea id="file-manifest" data-file="manifest" class="wrap-all" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
-  "data": "sha256:computed in your browser",
-  "code": "sha256:computed in your browser",
-  "execution": "sha256:computed in your browser",
-  "evaluation": "sha256:computed in your browser"
-}
-</textarea>
+            <div class="tabpanel" role="tabpanel" id="file-panel">
+              <label for="file-area"><span id="file-path">zerotrust.yaml</span><span class="kind" id="file-kind">the policy</span></label>
+              <textarea id="file-area" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
             </div>
 
             <div class="cheats">
-              <p class="label">Or let the page cheat for you</p>
-              <div class="cheat-row">
-                <button type="button" data-cheat="evaluation">Inflate the effect</button>
-                <button type="button" data-cheat="data">Drop row 005</button>
-                <button type="button" data-cheat="code">Add a quiet filter</button>
-                <button type="button" data-cheat="manifest">Forge the manifest</button>
-                <button type="button" data-cheat="reset">Restore the original</button>
-              </div>
+              <p class="label">Or let an agent do it</p>
+              <div class="cheat-row" id="cheats"></div>
             </div>
           </div>
 
           <div class="term">
             <div class="term-head">
-              <span>zerotrust<span class="wide"> — verification session</span></span>
-              <span>Illustrative CLI</span>
+              <span>ZEROTRUST_ANCHOR=../anchor</span>
+              <span>In your browser</span>
             </div>
             <div class="term-body" id="term">
-              <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./result.zt</div>
-              <div class="tl mark">[0] ZEROTRUST</div>
-              <div class="tl sub">Independent provenance verification.</div>
-              <div class="tl chk first"><span class="st">[ok]</span><span class="cls">data</span><span class="msg">digest matches authenticated manifest</span></div>
-              <div class="tl chk"><span class="st">[ok]</span><span class="cls">code</span><span class="msg">source revision matches manifest</span></div>
-              <div class="tl chk"><span class="st">[ok]</span><span class="cls">execution</span><span class="msg">signed run record authenticated</span></div>
-              <div class="tl chk"><span class="st">[ok]</span><span class="cls">evaluation</span><span class="msg">evaluation record authenticated</span></div>
-              <div class="tl verdict">[0] Provenance verified for 4 artifact classes.</div>
-              <div class="tl sub">This does not establish scientific validity.</div>
+              <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify</div>
+              <div class="tl out"><span class="st st-pass">PASS</span> seal 1 SHA256:...</div>
+              <div class="tl cmd after"><span class="prompt" aria-hidden="true">$ </span>echo $?</div>
+              <div class="tl out">0</div>
             </div>
             <button type="button" class="rerun" id="rerun"><span class="prompt" aria-hidden="true">$ </span>verify again <span aria-hidden="true">↵</span></button>
           </div>
         </div>
 
-        <p class="coach" id="coach" role="status" aria-live="polite">All four classes check out. Now change something.</p>
-        <noscript><p class="fine">The interactive demo needs JavaScript. The transcript above shows a successful verification.</p></noscript>
-        <p class="fine">Interface concept. Commands and output are illustrative. The SHA-256 digests and the signature check are real: they run in your browser, and nothing leaves this page.</p>
+        <p class="coach" id="coach" role="status" aria-live="polite">Seal 1 holds. Now play the agent: change something.</p>
+        <noscript><p class="fine">The live demo needs JavaScript. The lines above show a verdict of PASS.</p></noscript>
+
+        <!-- Today: the table of the README. Tomorrow: the stages of SPEC.md that are not built. -->
+        <div class="roadmap">
+          <div>
+            <h3 class="label">Today <span class="slash">/</span> v0.1.0-alpha.1</h3>
+            <dl>
+              <div><dt>One bit changes in a protected file.</dt><dd><code>FAIL</code>, with the name of the file and the blocks that changed.</dd></div>
+              <div><dt>A protected file is deleted, or a new file is in a protected folder.</dt><dd><code>FAIL</code>, with the name of the file.</dd></div>
+              <div><dt>The policy of the project changes.</dt><dd><code>FAIL</code>. The sealed policy decides which files <code>verify</code> examines.</dd></div>
+              <div><dt><code>verify</code> cannot read a protected file.</dt><dd><code>ERROR</code>. A check that did not run is not a pass.</dd></div>
+              <div><dt>No change.</dt><dd><code>PASS</code>, in one line.</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 class="label">Tomorrow <span class="slash">/</span> not built</h3>
+            <dl>
+              <div><dt><span class="n">Stage 3</span><code>run</code> and <code>audit</code></dt><dd>Each result has a receipt in the anchor.</dd></div>
+              <div><dt><span class="n">Stage 4</span><code>append_only</code></dt><dd>The verdict names each record that changed.</dd></div>
+              <div><dt><span class="n">Stage 5</span><code>reproduce</code></dt><dd>A second run of a receipt gives the same results, or zerotrust shows the difference.</dd></div>
+              <div><dt><span class="n">Stage 6 and up</span>One reader in each stage</dt><dd>XLSX, NPZ, OWL, images, and others.</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <p class="fine">zerotrust shows a change. It does not show the truth, and it does not stop a change. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.1/SPEC.md#limits" rel="noopener">The limits, in SPEC.md <span aria-hidden="true">↗</span></a></p>
+        <p class="fine">The demo is a copy of the check, not the program. This page makes the SHA-256 hashes of these files and examines an Ed25519 signature in your browser, and nothing leaves the page. The lines have the form that <code>zerotrust verify</code> gives. The five projects are short stand-ins written for this page: zerotrust has no adapter for a benchmark. It protects the paths that the policy names.</p>
       </div>
     </section>
   </main>
@@ -375,7 +350,11 @@ print(round(effect.treatment - effect.control, 2))
             <li><a href="#intro">Intro</a></li>
             <li><a href="#quickstart">Quickstart</a></li>
             <li><a href="#demo">Demo</a></li>
-            <li><a href="https://github.com/zerotrust-cli/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener">Release v0.1.0-alpha.1 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust/blob/main/SPEC.md" rel="noopener">SPEC.md <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust/blob/main/SECURITY.md" rel="noopener">Security <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust/blob/main/LICENSE" rel="noopener">Apache-2.0 <span aria-hidden="true">↗</span></a></li>
           </ul>
         </nav>
 

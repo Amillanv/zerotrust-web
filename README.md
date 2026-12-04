@@ -19,18 +19,30 @@ index.html            Intro, Quickstart, Demo (one page, three sections)
 assets/css/main.css   All styles; design tokens at the top
 assets/js/theme.js    Restores the saved theme before first paint
 assets/js/main.js     Theme swatches, copy buttons, evidence field, live demo
+assets/js/cases.js    The demo's example projects and wording
 assets/fonts/         IBM Plex Sans + Mono, subsetted (SIL OFL, see OFL.txt)
 assets/img/           Social card and app icons
 brand/                Brand sheets the site is built from (not linked, disallowed in robots.txt)
 ```
 
-## Before launch
+## What the page says about zerotrust
 
-Search `index.html` for `EDIT BEFORE LAUNCH`. Three things are placeholders:
+The quickstart, the "How it works" section and the demo follow the repository
+`https://github.com/Amillanv/zerotrust` at the tag `v0.1.0-alpha.1`: its README, SPEC.md and source.
+Most sentences in those sections are sentences of that README or SPEC.
 
-1. **GitHub URL** — `https://github.com/zerotrust-cli/zerotrust` appears in the header, the footer and the JSON-LD block.
-2. **Install command** — `pip install zerotrust-cli` appears in the hero and in Quickstart step 01 (both the visible text and the `data-copy` attribute). Publish a real install line only for a package name you control.
-3. **Quickstart commands** — `zerotrust run` and `zerotrust verify` follow the brand sheet's illustrative CLI. Swap in the real subcommands and output.
+- **At each release**, search `index.html`, `llms.txt` and `assets/js/cases.js` for `0.1.0-alpha.1` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
+- **No `pip install` and no `cargo install zerotrust`.** zerotrust is not on PyPI or crates.io, and the packages with that name there are from other people.
+- **"Today" and "Tomorrow"** under the demo are the README table and the stages of SPEC.md that are not built. When a stage ships, move its row.
+
+## The demo
+
+`assets/js/cases.js` has the example projects and all of the demo's wording. `initDemo` in `assets/js/main.js` has the logic.
+
+- The page copies the check of `zerotrust verify`: SHA-256 of each protected file in blocks of 1 MiB, a manifest in the program's text format, one seal signed with a key made in the browser (the private key is dropped at once), and output lines in the program's format (`PASS seal 1 SHA256:...`, `FAIL <path>: changed, size A to B (+N), block 1`, `FAIL zerotrust.yaml: the policy changed`).
+- A project has protected files, the agent's work, and one result file. A change to the agent's work or to the result gives `PASS`, and the line under the terminal says why: that is the honest part, keep it.
+- The projects are short stand-ins. zerotrust has no adapter for KernelBench, AlphaFold or any benchmark. Do not add a number or a file that could pass for real output of those projects.
+- The "Test suite" project uses the real policy of the zerotrust repository. The repository's CI does not run `zerotrust verify`, so the page does not say that it does.
 
 ## Domains
 

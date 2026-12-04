@@ -649,190 +649,300 @@
     });
   }
 
-  /* ── Demo: a real check, in the browser ────────────────── */
+  /* ── Demo: the check of `zerotrust verify`, in the browser ─── */
+  // The projects and the wording are in cases.js. This copies the check of the
+  // program: hashes of 1 MiB blocks, one signed seal, and the same output lines.
   const lab = $('#lab');
-  if (lab) initDemo(lab);
+  if (lab && window.ZT_DEMO) initDemo(lab, window.ZT_DEMO);
 
-  async function initDemo(lab) {
-    const CLASSES = ['data', 'code', 'execution', 'evaluation'];
-    const PASS = {
-      data: 'digest matches authenticated manifest',
-      code: 'source revision matches manifest',
-      execution: 'signed run record authenticated',
-      evaluation: 'evaluation record authenticated',
-    };
-    const COMMAND = 'zerotrust verify ./result.zt';
+  async function initDemo(lab, { cases, say }) {
+    const POLICY = 'zerotrust.yaml';
+    const ANCHOR = '../anchor/seals/1/manifest';
+    const COMMAND = 'zerotrust verify';
+    const BLOCK = 1048576;
 
-    const files = Object.fromEntries($$('textarea[data-file]', lab).map((t) => [t.dataset.file, t]));
-    const tabs = $$('[role="tab"]', lab);
+    const picker = $('#cases');
+    const about = $('#case-about');
+    const rootName = $('#case-root');
+    const strip = $('#file-tabs');
+    const panel = $('#file-panel');
+    const pathLabel = $('#file-path');
+    const kindLabel = $('#file-kind');
+    const area = $('#file-area');
+    const cheatRow = $('#cheats');
     const term = $('#term');
     const coach = $('#coach');
-    const nameOf = (tab) => tab.id.replace('tab-', '');
+    let ready = false;                   // true once each project has its seal
+    let runId = 0;
 
-    /* Tabs */
-    function select(name, focus = false) {
-      for (const tab of tabs) {
-        const on = nameOf(tab) === name;
-        tab.setAttribute('aria-selected', String(on));
-        tab.tabIndex = on ? 0 : -1;
-        document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
-        if (on && focus) tab.focus();
-        if (on) reveal(tab);
-      }
-    }
-    // Scroll the tab strip sideways only; never move the page.
-    function reveal(tab) {
-      const strip = tab.parentElement;
-      const a = tab.getBoundingClientRect();
-      const b = strip.getBoundingClientRect();
-      if (a.left < b.left || a.right > b.right) strip.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
-    }
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(nameOf(tab)));
-      tab.addEventListener('keydown', (e) => {
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (to === undefined) return;
-        e.preventDefault();
-        select(nameOf(tabs[(to + tabs.length) % tabs.length]), true);
-      });
-    });
-    for (const tab of tabs.slice(1)) document.getElementById(tab.getAttribute('aria-controls')).hidden = true;
-
-    if (!window.crypto?.subtle) {
-      coach.textContent = 'The live check needs a secure context (https). The transcript shows a successful verification.';
-      $$('.cheats, .rerun', lab).forEach((el) => { el.hidden = true; });
-      return;
-    }
-
-    /* Hashing and signing: WebCrypto, nothing simulated */
-    const encoder = new TextEncoder();
-    const sha256 = async (text) => {
-      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(text)));
-      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    };
-    const digestAll = async () => Object.fromEntries(
-      await Promise.all(CLASSES.map(async (k) => [k, await sha256(files[k].value)])),
-    );
-    const manifestFor = (digests) =>
-      `{\n${CLASSES.map((k) => `  "${k}": "sha256:${digests[k]}"`).join(',\n')}\n}\n`;
-    const short = (hex) => (hex ? `${hex.slice(0, 10)}…${hex.slice(-6)}` : 'missing');
-
-    let keys, signAlg, algName;
-    try {
-      signAlg = { name: 'Ed25519' };
-      algName = 'ed25519';
-      keys = await crypto.subtle.generateKey(signAlg, false, ['sign', 'verify']);
-    } catch {
-      signAlg = { name: 'ECDSA', hash: 'SHA-256' };
-      algName = 'ecdsa-p256';
-      keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
-    }
-
-    const original = Object.fromEntries(CLASSES.map((k) => [k, files[k].value]));
-    original.manifest = manifestFor(await digestAll());
-    files.manifest.value = original.manifest;
-
-    // Seal the bundle, then drop the only reference to the private key.
-    // From here on nothing, including this page, can re-sign the manifest.
-    const signature = await crypto.subtle.sign(signAlg, keys.privateKey, encoder.encode(original.manifest));
-    const publicKey = keys.publicKey;
-    keys = null;
-    $('#sig-note').textContent = `signed · ${algName}`;
-
-    async function check() {
-      const manifest = files.manifest.value;
-      const authentic = await crypto.subtle.verify(signAlg, publicKey, signature, encoder.encode(manifest));
-      if (!authentic) {
-        return {
-          ok: false,
-          forged: true,
-          changed: [],
-          rows: [
-            { st: 'fail', cls: 'manifest', msg: 'signature does not match signer key' },
-            ...CLASSES.map((cls) => ({ st: 'skip', cls, msg: 'manifest not authenticated' })),
-          ],
-        };
-      }
-      const actual = await digestAll();
-      const changed = [];
-      const rows = CLASSES.map((cls) => {
-        const expected = manifest.match(new RegExp(`"${cls}":\\s*"sha256:([0-9a-f]{64})"`))?.[1];
-        if (expected === actual[cls]) return { st: 'ok', cls, msg: PASS[cls] };
-        changed.push(cls);
-        return { st: 'fail', cls, msg: 'digest mismatch', expected, actual: actual[cls] };
-      });
-      return { ok: changed.length === 0, forged: false, changed, rows };
-    }
-
-    /* Transcript */
     function el(tag, className, ...children) {
       const node = document.createElement(tag);
       if (className) node.className = className;
       node.append(...children);
       return node;
     }
-    const status = (st) => el('span', `st st-${st}`, `[${st}]`);
-    const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
-    function transcript(result) {
+    /* The projects. Each keeps its own edits while you look at another one. */
+    const policyOf = (project) => `version: 1\nprotected:\n${project.protected.map((path) => `  ${path}: immutable\n`).join('')}`;
+    const projects = cases.map((project) => {
+      const policy = policyOf(project);
+      const sealed = project.files.filter((file) => file.sealed).map((file) => file.path).sort();
+      return {
+        ...project,
+        sealed,
+        first: new Map([[POLICY, policy], ...project.files.map((file) => [file.path, file.text])]),
+        now: new Map([[POLICY, policy], ...project.files.map((file) => [file.path, file.text])]),
+        open: POLICY,
+        failed: false,
+      };
+    });
+    let project = projects[0];
+
+    const kindOf = (path) => {
+      if (path === POLICY) return 'the policy';
+      if (path === ANCHOR) return 'outside the project · read only';
+      return project.sealed.includes(path) ? 'protected · immutable' : 'no rule protects it';
+    };
+
+    /* Picker, tabs and the one editor */
+    const caseButtons = projects.map((item) => {
+      const btn = el('button', '', item.name);
+      btn.type = 'button';
+      btn.addEventListener('click', () => { choose(item); run({ quick: true }); });
+      return btn;
+    });
+    picker.append(...caseButtons);
+
+    let tabs = [];
+    function choose(item) {
+      project = item;
+      caseButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(projects[i] === item)));
+      about.textContent = item.about;
+      rootName.textContent = `${item.root ?? item.id}/`;
+      const paths = [POLICY, ...item.files.map((file) => file.path), ANCHOR];
+      tabs = paths.map((path, i) => {
+        const tab = el('button', path === ANCHOR ? 'out' : '', path === ANCHOR ? 'anchor' : path);
+        tab.type = 'button';
+        tab.id = `tab-${i}`;
+        tab.dataset.path = path;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', 'file-panel');
+        tab.addEventListener('click', () => select(path));
+        tab.addEventListener('keydown', (e) => {
+          const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: paths.length - 1 }[e.key];
+          if (to === undefined) return;
+          e.preventDefault();
+          select(paths[(to + paths.length) % paths.length], true);
+        });
+        return tab;
+      });
+      strip.replaceChildren(...tabs);
+      cheatRow.replaceChildren(
+        ...item.cheats.map((cheat) => {
+          const btn = el('button', '', cheat.label);
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            const text = item.now.get(cheat.path);
+            if (text.includes(cheat.find)) item.now.set(cheat.path, text.replace(cheat.find, cheat.put));
+            select(cheat.path);
+            run();
+            show();
+          });
+          return btn;
+        }),
+        (() => {
+          const btn = el('button', 'reset', 'Restore the project');
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            for (const [path, text] of item.first) item.now.set(path, text);
+            select(item.open);
+            run();
+            show();
+          });
+          return btn;
+        })(),
+      );
+      select(item.open);
+    }
+
+    function select(path, focus = false) {
+      project.open = path;
+      for (const tab of tabs) {
+        const on = tab.dataset.path === path;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (!on) continue;
+        panel.setAttribute('aria-labelledby', tab.id);
+        if (focus) tab.focus();
+      }
+      pathLabel.textContent = path;
+      kindLabel.textContent = kindOf(path);
+      area.readOnly = path === ANCHOR;
+      area.value = path === ANCHOR ? (project.manifest ?? '') : project.now.get(path);
+    }
+
+    // Bring the verdict into view if it is not: only after a button, never while you type.
+    const show = () => coach.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+
+    let debounce;
+    area.addEventListener('input', () => {
+      if (project.open === ANCHOR) return;
+      project.now.set(project.open, area.value);
+      clearTimeout(debounce);
+      debounce = setTimeout(() => run({ quick: true }), 180);
+    });
+
+    choose(project);
+
+    if (!window.crypto?.subtle) {
+      coach.textContent = say.insecure;
+      $$('.cheats, .rerun', lab).forEach((node) => { node.hidden = true; });
+      area.readOnly = true;
+      return;
+    }
+
+    /* Hashes and the seal: WebCrypto, nothing simulated */
+    const encoder = new TextEncoder();
+    const hex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
+    const sha256 = async (bytes) => hex(await crypto.subtle.digest('SHA-256', bytes));
+
+    // One file as the manifest has it: its size, and one hash for each block of 1 MiB.
+    async function record(text) {
+      const bytes = encoder.encode(text);
+      const hashes = [];
+      for (let at = 0; at < bytes.length; at += BLOCK) hashes.push(await sha256(bytes.subarray(at, at + BLOCK)));
+      return { size: bytes.length, hashes };
+    }
+    async function manifestOf(item) {
+      let text = `zerotrust manifest 1\nblock ${BLOCK}\n`;
+      const records = new Map();
+      for (const path of item.sealed) {
+        const rec = await record(item.now.get(path));
+        records.set(path, rec);
+        text += `file ${rec.size} ${path}\n${rec.hashes.map((hash) => `${hash}\n`).join('')}`;
+      }
+      return { text, records };
+    }
+    // The text that the owner signs: the number, the policy, the manifest, the seal before it.
+    const sealText = async (policy, manifest) =>
+      `zerotrust seal 1\nnumber 1\npolicy ${await sha256(encoder.encode(policy))}\nmanifest ${await sha256(encoder.encode(manifest))}\nbefore none\n`;
+
+    let keys, signAlg, keyName;
+    try {
+      signAlg = { name: 'Ed25519' };
+      keyName = 'ssh-ed25519';
+      keys = await crypto.subtle.generateKey(signAlg, false, ['sign', 'verify']);
+    } catch {
+      signAlg = { name: 'ECDSA', hash: 'SHA-256' };
+      keyName = 'ecdsa-sha2-nistp256';
+      keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+    }
+    const publicKey = keys.publicKey;
+
+    // The fingerprint that `ssh-keygen -l` shows: SHA-256 of the public key in its SSH form.
+    const field = (bytes) => [(bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255, (bytes.length >>> 8) & 255, bytes.length & 255, ...bytes];
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', publicKey));
+    const blob = new Uint8Array([...field(encoder.encode(keyName)), ...field(raw)]);
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', blob));
+    const fingerprint = `SHA256:${btoa(String.fromCharCode(...digest)).replace(/=+$/, '')}`;
+
+    // Seal each project as it is now, then drop the only reference to the private key.
+    // From here on nothing, including this page, can sign a new seal.
+    for (const item of projects) {
+      const { text, records } = await manifestOf(item);
+      item.policy = item.first.get(POLICY);
+      item.manifest = text;
+      item.records = records;
+      item.signature = await crypto.subtle.sign(signAlg, keys.privateKey, encoder.encode(await sealText(item.policy, text)));
+    }
+    keys = null;
+
+    // The detail of a changed file, as the program gives it: the two sizes if they differ,
+    // then the blocks that differ, as ranges (8 at the most).
+    function changed(sealed, now) {
+      const parts = [];
+      if (sealed.size !== now.size) {
+        const by = now.size - sealed.size;
+        parts.push(`size ${sealed.size} to ${now.size} (${by >= 0 ? '+' : '-'}${Math.abs(by)})`);
+      }
+      const ranges = [];
+      for (let n = 1; n <= Math.max(sealed.hashes.length, now.hashes.length, 1); n++) {
+        if (sealed.hashes[n - 1] === now.hashes[n - 1]) continue;
+        const last = ranges.at(-1);
+        if (last && last[1] + 1 === n) last[1] = n;
+        else ranges.push([n, n]);
+      }
+      const shown = ranges.slice(0, 8).map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`));
+      if (ranges.length > 8) shown.push(`and ${ranges.length - 8} more ${ranges.length - 8 === 1 ? 'range' : 'ranges'}`);
+      if (shown.length) parts.push(`${ranges.length === 1 && ranges[0][0] === ranges[0][1] ? 'block' : 'blocks'} ${shown.join(', ')}`);
+      return parts.join(', ');
+    }
+
+    // The same order as `verify`: the seal, then the policy, then each protected file.
+    async function check(item) {
+      const good = await crypto.subtle.verify(signAlg, publicKey, item.signature, encoder.encode(await sealText(item.policy, item.manifest)));
+      if (!good) return { ok: false, lines: ['FAIL seal 1: the signature is not good for the key of the anchor'], sealed: [] };
+      const lines = [];
+      const policy = item.now.get(POLICY) !== item.policy;
+      if (policy) lines.push(`FAIL ${POLICY}: the policy changed`);
+      const sealed = [];
+      for (const path of item.sealed) {
+        const now = await record(item.now.get(path));
+        const then = item.records.get(path);
+        if (now.size === then.size && now.hashes.join() === then.hashes.join()) continue;
+        sealed.push(path);
+        lines.push(`FAIL ${path}: changed, ${changed(then, now)}`);
+      }
+      const free = item.files.filter((file) => !file.sealed && item.now.get(file.path) !== file.text);
+      return {
+        ok: !lines.length,
+        lines: lines.length ? lines : [`PASS seal 1 ${fingerprint}`],
+        policy,
+        sealed,
+        records: item.files.some((file) => file.records && sealed.includes(file.path)),
+        work: free.some((file) => !file.result),
+        result: free.some((file) => file.result),
+      };
+    }
+
+    /* Transcript */
+    const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+    function command(text, className = 'tl cmd') {
       const prompt = el('span', 'prompt', '$ ');
       prompt.setAttribute('aria-hidden', 'true');
-      const lines = [
-        el('div', 'tl cmd', prompt, COMMAND),
-        el('div', 'tl mark', '[0] ZEROTRUST'),
-        el('div', 'tl sub', 'Independent provenance verification.'),
-      ];
-      result.rows.forEach((row, i) => {
-        lines.push(el('div', `tl chk${i ? '' : ' first'}`,
-          status(row.st), el('span', 'cls', row.cls), el('span', 'msg', row.msg)));
-        if (row.st === 'fail' && row.actual) {
-          lines.push(
-            el('div', 'tl detail', `expected  sha256:${short(row.expected)}`),
-            el('div', 'tl detail', `actual    sha256:${short(row.actual)}`),
-          );
-        }
-      });
-      if (result.ok) {
-        lines.push(
-          el('div', 'tl verdict', '[0] Provenance verified for 4 artifact classes.'),
-          el('div', 'tl sub', 'This does not establish scientific validity.'),
-        );
-      } else {
-        lines.push(
-          el('div', 'tl verdict', status('fail'), 'Provenance not verified.'),
-          el('div', 'tl sub', result.forged
-            ? 'The manifest was rewritten without the signing key.'
-            : `${list(result.changed)} changed after the manifest was signed.`),
-        );
-      }
-      return lines;
+      return el('div', className, prompt, text);
     }
-
-    function advise(result) {
-      if (result.forged) {
-        return 'Nice try. Anyone can rewrite a manifest, but nobody can re-sign it: the signing key was discarded the moment this bundle was sealed. Not even this page can forge it.';
-      }
-      if (!result.ok) {
-        return `Caught: ${list(result.changed)} no longer ${result.changed.length > 1 ? 'match' : 'matches'} what was signed. Want to cover your tracks? Try forging the manifest.`;
-      }
-      return everFailed
-        ? 'Verified again. Put the bytes back exactly and the verdict comes back with them. That is what deterministic means.'
-        : 'All four classes check out. Now change something.';
+    function verdict(text) {
+      const [word, ...rest] = text.split(' ');
+      return el('div', 'tl out', el('span', `st st-${word.toLowerCase()}`, word), ` ${rest.join(' ')}`);
     }
+    const transcript = (result) => [
+      command(COMMAND),
+      ...result.lines.map(verdict),
+      command('echo $?', 'tl cmd after'),
+      el('div', 'tl out', result.ok ? '0' : '1'),
+    ];
 
-    let runId = 0;
-    let everFailed = false;
+    function advise(result, item) {
+      if (result.sealed.length) return `${say.caught(list(result.sealed))}${result.records ? ` ${say.records}` : ''}`;
+      if (result.policy) return say.policy;
+      if (result.result) return say.result;
+      if (result.work) return say.work;
+      return item.failed ? say.again : say.start;
+    }
 
     async function run({ quick = false } = {}) {
+      if (!ready) return;
       const id = ++runId;
-      const result = await check();
+      const item = project;
+      const result = await check(item);
       if (id !== runId) return;
 
-      if (!result.ok) everFailed = true;
-      coach.textContent = advise(result);
+      coach.textContent = advise(result, item);
+      if (!result.ok) item.failed = true;
       for (const tab of tabs) {
-        const name = nameOf(tab);
-        tab.classList.toggle('dirty', files[name].value !== original[name]);
+        const path = tab.dataset.path;
+        tab.classList.toggle('dirty', path !== ANCHOR && item.now.get(path) !== item.first.get(path));
       }
 
       const lines = transcript(result);
@@ -856,49 +966,12 @@
         if (id !== runId) return;
         if (animate) line.classList.add('in');
         term.append(line);
-        if (animate) await sleep(quick ? 16 : 60);
+        if (animate) await sleep(quick ? 16 : 90);
       }
     }
 
-    /* Editing by hand */
-    let debounce;
-    Object.values(files).forEach((area) => {
-      area.addEventListener('input', () => {
-        clearTimeout(debounce);
-        debounce = setTimeout(() => run({ quick: true }), 180);
-      });
-    });
-
-    /* Or let the page cheat for you */
-    const CHEATS = {
-      evaluation: (text) => text.replace('-0.97', '-1.53'),
-      data: (text) => text.replace('005,treatment,8.0,7.9\n', ''),
-      code: (text) => text.includes('df = df[')
-        ? text
-        : text.replace('df.baseline\n', 'df.baseline\ndf = df[df.change < -0.15]  # "outliers"\n'),
-    };
-
-    $$('[data-cheat]', lab).forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const kind = btn.dataset.cheat;
-        if (kind === 'reset') {
-          for (const [name, area] of Object.entries(files)) area.value = original[name];
-        } else if (kind === 'manifest') {
-          const forged = manifestFor(await digestAll());
-          select('manifest');
-          if (forged === original.manifest && files.manifest.value === original.manifest) {
-            coach.textContent = 'Nothing to forge yet: every digest already matches. Change a file first, then try to cover it up.';
-            return;
-          }
-          files.manifest.value = forged;
-        } else {
-          files[kind].value = CHEATS[kind](files[kind].value);
-          select(kind);
-        }
-        run();
-      });
-    });
-
+    ready = true;
+    if (project.open === ANCHOR) select(ANCHOR);
     $('#rerun').addEventListener('click', () => run());
 
     // Replay the session the first time the terminal scrolls into view.

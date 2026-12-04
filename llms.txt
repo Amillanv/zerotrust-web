@@ -1,11 +1,33 @@
 # ZEROTRUST
 
-> Scientific integrity infrastructure for AI-assisted research. A minimal, model-agnostic trust layer that independently binds scientific results to authenticated data, code, execution and evaluation.
+> Scientific integrity infrastructure for AI-assisted research. zerotrust tells you if protected files changed after the owner signed them.
 
-Open source. Deterministic. Cryptographically authenticated. Model-agnostic.
+zerotrust is a small command-line program (Rust, Apache-2.0). The owner names the protected files of a project in a policy, `zerotrust.yaml`: data, ground truth, evaluation code. `zerotrust seal` makes the hashes of those files, and the owner signs them and the policy with an Ed25519 SSH key. The seal goes into the anchor: a folder outside the project, which an agent must not be able to write. `zerotrust verify` compares the project with the newest seal and gives `PASS` (status 0), `FAIL` (status 1) or `ERROR` (status 2).
 
-ZEROTRUST verifies provenance: which data, code, run and evaluation produced a result, and whether any of them changed afterwards. It does not establish scientific validity.
+Current release: v0.1.0-alpha.1, a pre-release. No independent person examined the code.
+
+## What it does not do today
+
+- It does not link a result to the run that made it. The commands `run`, `audit` and `reproduce` and the rule `append_only` are planned and are not built.
+- It shows a change. It does not show the truth, and it does not stop a change.
+- It does not protect the anchor or the key.
+
+## Install
+
+zerotrust is not on crates.io or PyPI: the packages with that name there are from other people. Use a release file, or build from source with Rust 1.85:
+
+    git clone --branch v0.1.0-alpha.1 https://github.com/Amillanv/zerotrust
+    cargo install --locked --path zerotrust
+
+## Use
+
+    zerotrust init
+    zerotrust init --anchor <anchor> --key ~/.ssh/id_ed25519.pub
+    zerotrust seal --anchor <anchor> --key ~/.ssh/id_ed25519
+    zerotrust verify --anchor <anchor>
 
 ## Pages
 
-- [Home](https://zerotrust-cli.com/): Intro, quickstart and an in-browser verification demo.
+- [Home](https://zerotrust-cli.com/): how it works, the quickstart, and a demo of `verify` that runs in the browser.
+- [Repository](https://github.com/Amillanv/zerotrust): the code, README, SPEC.md, CHANGELOG.md and SECURITY.md.
+- [Release v0.1.0-alpha.1](https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1): files for macOS on Apple Silicon and for Linux.

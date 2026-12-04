@@ -266,8 +266,10 @@ code, pre, textarea { font-family: var(--mono); }
   color: var(--muted);
   font: 400 0.6875rem/1 var(--mono);
   letter-spacing: 0.04em;
+  text-decoration: none;
   white-space: nowrap;
 }
+a.stage:hover { color: var(--ink); border-color: var(--ink); }
 /* Below this width the bar has no room for it beside the full wordmark and tabs. */
 @media (max-width: 45.99rem) {
   .stage { display: none; }
@@ -408,18 +410,16 @@ h1 {
   color: var(--muted);
   text-wrap: balance;
 }
-.install { margin-top: calc(var(--row) * 2); }
-.install .copy {
-  margin-left: 4ch;
-  padding: 0;
-  border: 0;
-  font: inherit;
+.install { margin-top: calc(var(--row) * 2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.install a { text-decoration: none; }
+.install a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.install .more {
+  /* margin-left: 4ch; */
   color: var(--muted);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
-.install .copy:hover { color: var(--ink); }
+.install .more:hover { color: var(--ink); }
 
 /* The field. Cells are drawn by main.js, which also drives their brightness;
    each cell is one [0] and a space. The opacity on `.field i` is how bright a mark is
@@ -504,8 +504,8 @@ h1 {
 }
 .classes li:last-child { border-bottom: 1px solid var(--line); }
 .classes h3 { font: 500 1.125rem/1.4 var(--mono); }
-.classes p, .classes code { grid-column: 2; }
-.classes code {
+.classes p, .classes li > code { grid-column: 2; }
+.classes li > code {
   font-size: 0.8125rem;
   color: var(--muted);
 }
@@ -569,11 +569,30 @@ h1 {
   font-size: 0.9375rem;
   line-height: 1.7;
 }
-.code .in { display: block; padding-right: 3.75rem; }
-.code .out { display: block; color: var(--muted); }
+.code .in, .code .out { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .in { padding-left: 2ch; padding-right: 3.75rem; text-indent: -2ch; }
+.code .out { color: var(--muted); }
 .code .copy { position: absolute; top: 0.9375rem; right: 0.9375rem; background: var(--surface); }
 
 /* ── 03 Demo ───────────────────────────────────────────── */
+/* The example projects. The pressed one is in reverse video, as a failure is. */
+.cases { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cases button {
+  padding: 0.5rem 0.875rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 400 0.8125rem/1.4 var(--mono);
+}
+.cases button:hover { color: var(--ink); border-color: var(--ink); }
+.cases button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.case-about {
+  max-width: 46em;
+  min-height: 3.2em;
+  margin-block: 1rem var(--gap);
+  color: var(--muted);
+}
+
 .lab { display: grid; gap: var(--gap); }
 
 .bundle {
@@ -605,15 +624,13 @@ h1 {
 
 .tabs {
   display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
   padding-inline: 0.25rem;
 }
-.tabs::-webkit-scrollbar { display: none; }
 .tabs button {
   flex: none;
-  padding: 0.75rem 0.875rem;
+  padding: 0.625rem 0.875rem;
   margin-bottom: -1px;
   background: none;
   border: 0;
@@ -624,6 +641,7 @@ h1 {
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .tabs button.dirty::after { content: "*"; }
+.tabs button.out { margin-left: auto; }             /* the anchor: not a file of the project */
 .tabs button:focus-visible { outline-offset: -2px; }
 
 .tabpanel { display: flex; flex-direction: column; flex: 1; }
@@ -633,12 +651,12 @@ h1 {
   font: 400 0.75rem/1.4 var(--mono);
   color: var(--muted);
 }
-.tabpanel label span { margin-left: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.6875rem; }
+.tabpanel label .kind { margin-left: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.6875rem; }
 .tabpanel textarea {
   flex: 1;
   display: block;
   width: 100%;
-  min-height: 17.25rem;
+  min-height: 14.5rem;
   padding: 0.625rem 1.25rem 1.25rem;
   background: transparent;
   border: 0;
@@ -665,8 +683,8 @@ h1 {
   font: 400 0.78125rem/1.4 var(--mono);
 }
 .cheat-row button:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.cheat-row button[data-cheat="reset"] { color: var(--muted); border-style: dashed; }
-.cheat-row button[data-cheat="reset"]:hover { color: var(--bg); border-style: solid; }
+.cheat-row .reset { color: var(--muted); border-style: dashed; }
+.cheat-row .reset:hover { color: var(--bg); border-style: solid; }
 
 /* The terminal is carbon in both themes. */
 .term {
@@ -689,30 +707,24 @@ h1 {
 }
 .term-body {
   flex: 1;
-  min-height: 24.5rem;
+  min-height: 12rem;
   padding: 1.75rem 1.75rem 0.5rem;
   font-size: 0.9375rem;
   line-height: 1.7;
 }
 .term .prompt { color: var(--term-muted); }
 .tl { white-space: pre-wrap; overflow-wrap: anywhere; }
-.tl.mark { margin-top: 0.75rem; font-size: 1.5em; font-weight: 500; line-height: 1.4; }
 .tl.sub { padding-left: 4ch; color: var(--term-muted); }
-.tl.chk { display: grid; grid-template-columns: 7ch 12ch 1fr; }
-.tl.first, .tl.verdict { margin-top: 0.75rem; }
-.tl.verdict { font-weight: 500; }
-.tl.detail { padding-left: 7ch; color: var(--term-muted); font-size: 0.8125rem; }
-/* Fail loudly, in plain text: reverse video, never red. */
-.st-fail {
-  justify-self: start;
-  margin-left: -0.5ch;
+.tl.after { margin-top: 0.75rem; color: var(--term-muted); }
+.tl.after + .tl { color: var(--term-muted); }
+/* The verdict is the first word. Fail loudly, in plain text: reverse video, never red. */
+.st { font-weight: 500; }
+.st-fail, .st-error {
   padding-inline: 0.5ch;
+  margin-left: -0.5ch;
   background: var(--term-ink);
   color: var(--term-bg);
-  font-weight: 500;
 }
-.tl.verdict .st-fail { display: inline-block; margin-right: 0.5ch; }
-.st-skip, .st-skip ~ span { color: var(--term-muted); }
 
 .rerun {
   padding: 0.75rem 1.75rem 1.5rem;
@@ -740,6 +752,28 @@ h1 {
   font-size: 0.8125rem;
   color: var(--muted);
 }
+
+/* Today and tomorrow, side by side: what is built, and what is not. */
+.roadmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem var(--gap);
+  margin-block: clamp(3rem, 6vw, 5rem) 2rem;
+}
+.roadmap dl { margin: 1rem 0 0; }
+.roadmap dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem var(--gap);
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.roadmap dl > div:last-child { border-bottom: 1px solid var(--line); }
+.roadmap dd { color: var(--muted); }
+.roadmap code { font-size: 0.875em; color: var(--ink); }
+.roadmap .n { display: block; margin-bottom: 0.125rem; }
 
 /* ── Footer ────────────────────────────────────────────── */
 .site-footer {
@@ -783,15 +817,17 @@ h1 {
 }
 .lost .term { width: 100%; }
 .lost .term-body { min-height: 0; padding-bottom: 1.75rem; }
+.lost-note { margin-top: 0.75rem; padding-left: 0; }
 
 /* ── Without JavaScript ────────────────────────────────── */
 html:not(.js) .swatches,
 html:not(.js) .copy,
 html:not(.js) .cheats,
 html:not(.js) .rerun,
-html:not(.js) .tabs,
+html:not(.js) .bundle,
+html:not(.js) .cases,
+html:not(.js) .case-about,
 html:not(.js) .coach { display: none; }
-html:not(.js) .tabpanel textarea { min-height: 0; }
 html:not(.js) .term-body { padding-bottom: 1.75rem; }
 
 /* ── Small screens ─────────────────────────────────────── */
@@ -817,10 +853,9 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
   .sig-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tools { gap: 0; }
   .term-head, .term-body, .rerun { padding-inline: 1.125rem; }
-  .term-body { font-size: 0.8125rem; min-height: 22rem; }
+  .term-body { font-size: 0.8125rem; min-height: 9rem; }
+  .tabpanel textarea { min-height: 11.5rem; }
   .rerun { font-size: 0.8125rem; }
-  .tl.chk { grid-template-columns: 7ch 11ch 1fr; }
-  .tl.detail { padding-left: 0; }
   .code pre { padding-inline: 1.125rem; font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .tabs button { padding-inline: 0.5rem; font-size: 0.75rem; }
   .wide { display: none; }
@@ -842,7 +877,7 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
 
   .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .classes li { grid-template-columns: 2.5rem 8.5rem 1fr; }
-  .classes p, .classes code { grid-column: 3; }
+  .classes p, .classes li > code { grid-column: 3; }
 
   .band-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
   .band-grid .label { grid-column: 1 / -1; }
@@ -850,6 +885,8 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
   .section-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
   .step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .lab { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roadmap dl > div { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 }
 
 /* ── Motion ────────────────────────────────────────────── */

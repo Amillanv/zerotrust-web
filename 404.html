@@ -24,14 +24,15 @@
 
     <div class="term">
       <div class="term-head">
-        <span>zerotrust — verification session</span>
+        <span>zerotrust — verify</span>
         <span>404</span>
       </div>
       <div class="term-body">
-        <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./this-page</div>
-        <div class="tl chk first"><span class="st st-fail">[fail]</span><span class="cls">route</span><span class="msg">not found</span></div>
-        <div class="tl verdict"><span class="st st-fail">[fail]</span>Provenance not verified.</div>
-        <div class="tl sub">Nothing lives at this address. Nothing assumed, either.</div>
+        <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify</div>
+        <div class="tl out"><span class="st st-fail">FAIL</span> this-page: absent</div>
+        <div class="tl cmd after"><span class="prompt" aria-hidden="true">$ </span>echo $?</div>
+        <div class="tl out">1</div>
+        <div class="tl sub lost-note">Nothing lives at this address. Nothing assumed, either.</div>
       </div>
     </div>
 
