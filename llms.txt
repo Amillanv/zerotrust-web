@@ -1,0 +1,11 @@
+# ZEROTRUST
+
+> Scientific integrity infrastructure for AI-assisted research. A minimal, model-agnostic trust layer that independently binds scientific results to authenticated data, code, execution and evaluation.
+
+Open source. Deterministic. Cryptographically authenticated. Model-agnostic.
+
+ZEROTRUST verifies provenance: which data, code, run and evaluation produced a result, and whether any of them changed afterwards. It does not establish scientific validity.
+
+## Pages
+
+- [Home](https://zerotrust-cli.com/): Intro, quickstart and an in-browser verification demo.

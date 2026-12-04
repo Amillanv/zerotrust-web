@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" data-hero>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>ZEROTRUST — Scientific integrity for AI-assisted research</title>
+  <meta name="description" content="ZEROTRUST is an open-source, model-agnostic trust layer that binds scientific results to authenticated data, code, execution and evaluation.">
+  <link rel="canonical" href="https://zerotrust-cli.com/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0A0A0A">
+
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/main.js" defer></script>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZEROTRUST">
+  <meta property="og:url" content="https://zerotrust-cli.com/">
+  <meta property="og:title" content="ZEROTRUST — Nothing assumed. Everything traceable.">
+  <meta property="og:description" content="Scientific integrity infrastructure for AI-assisted research. Open source, deterministic, cryptographically authenticated, model-agnostic.">
+  <meta property="og:image" content="https://zerotrust-cli.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="[0] ZEROTRUST — Nothing assumed. Everything traceable.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- EDIT BEFORE LAUNCH: the GitHub URL below (and the three other places it appears in this file). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://zerotrust-cli.com/#website",
+        "url": "https://zerotrust-cli.com/",
+        "name": "ZEROTRUST",
+        "alternateName": ["zerotrust", "zerotrust-cli", "zer0trust"],
+        "description": "Scientific integrity infrastructure for AI-assisted research.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://zerotrust-cli.com/#software",
+        "name": "ZEROTRUST",
+        "url": "https://zerotrust-cli.com/",
+        "description": "A minimal, model-agnostic trust layer that independently binds scientific results to authenticated data, code, execution and evaluation.",
+        "applicationCategory": "DeveloperApplication",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "sameAs": ["https://github.com/zerotrust-cli/zerotrust"]
+      }
+    ]
+  }
+  </script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <div class="brand">
+        <a class="sig" href="#top">[0]<span class="sig-word"> ZEROTRUST</span></a>
+        <!-- Release stage. Change the word here, or delete the line to drop the tag. -->
+        <span class="stage">alpha</span>
+      </div>
+
+      <nav class="nav" aria-label="Sections">
+        <ol>
+          <li><a href="#intro"><span class="k" aria-hidden="true"><span>[</span>01<span>]</span></span><span class="t">Intro</span></a></li>
+          <li><a href="#quickstart"><span class="k" aria-hidden="true"><span>[</span>02<span>]</span></span><span class="t">Quickstart</span></a></li>
+          <li><a href="#demo"><span class="k" aria-hidden="true"><span>[</span>03<span>]</span></span><span class="t">Demo</span></a></li>
+        </ol>
+      </nav>
+
+      <div class="tools">
+        <a class="ext" href="https://github.com/zerotrust-cli/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <div class="swatches" role="group" aria-label="Color theme">
+          <button type="button" class="swatch swatch-chalk" data-set-theme="chalk" aria-pressed="false" title="Chalk"><span class="vh">Chalk theme</span></button>
+          <button type="button" class="swatch swatch-carbon" data-set-theme="carbon" aria-pressed="false" title="Carbon"><span class="vh">Carbon theme</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ───────────────────────── 01 INTRO ───────────────────────── -->
+    <section id="intro" aria-labelledby="intro-title">
+
+      <div class="hero" id="hero">
+        <div class="field" aria-hidden="true"></div>
+
+        <div class="wrap hero-inner">
+          <!-- Anything with data-type is typed out of the field on load.
+               "lines": each line clears its own width. "block": the paragraph clears as one shape. -->
+          <div class="hero-type">
+            <h1 id="intro-title" data-type="lines"><span class="nb">Zero-trust</span> engineering without zero-trust psychology</h1>
+            <p class="lead" data-type="block">Scientific integrity infrastructure for AI-assisted research.</p>
+            <!-- EDIT BEFORE LAUNCH: install command (also in Quickstart step 01). -->
+            <p class="install" data-type="block"><code><span class="prompt" aria-hidden="true">$ </span>pip install zerotrust-cli</code><button type="button" class="copy" data-copy="pip install zerotrust-cli" aria-label="Copy install command">copy</button></p>
+          </div>
+
+          <dl class="props">
+            <div>
+              <dt>Open source</dt>
+              <!-- <dd>Every check is code you can read, audit and run yourself.</dd> -->
+            </div>
+            <div>
+              <dt>Deterministic</dt>
+              <!-- <dd>Same evidence in, same verdict out. On any machine.</dd> -->
+            </div>
+            <div>
+              <dt>Cryptographically authenticated</dt>
+              <!-- <dd>Digests and signatures do the vouching. Not screenshots.</dd> -->
+            </div>
+            <div>
+              <dt>Model-agnostic</dt>
+              <!-- <dd>Whichever model, agent or person produced the result.</dd> -->
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- <div class="wrap block split">
+        <div class="split-head">
+          <p class="label">01.1 <span class="slash">/</span> The evidence chain</p>
+          <h2>One result. Four things it has to answer for.</h2>
+          <p>AI-assisted research produces results faster than anyone can check where they came from. ZEROTRUST binds each result to the evidence that produced it, so the binding can be verified independently, without taking the author, the model or the platform on faith.</p>
+        </div>
+
+        <ol class="classes">
+          <li>
+            <span class="n">01</span>
+            <h3>data</h3>
+            <p>The exact bytes that went in. Not a later, tidier copy.</p>
+            <code>digest matches authenticated manifest</code>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <h3>code</h3>
+            <p>The exact source revision that ran.</p>
+            <code>source revision matches manifest</code>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <h3>execution</h3>
+            <p>A signed record of the run that actually happened.</p>
+            <code>signed run record authenticated</code>
+          </li>
+          <li>
+            <span class="n">04</span>
+            <h3>evaluation</h3>
+            <p>The evaluation behind the number being reported.</p>
+            <code>evaluation record authenticated</code>
+          </li>
+        </ol>
+      </div>
+
+      <div class="band">
+        <div class="wrap band-grid">
+          <p class="label">01.2 <span class="slash">/</span> The honest limit</p>
+          <h2>Provenance <span class="neq">≠</span> scientific validity.</h2>
+          <p>ZEROTRUST tells you exactly where a result came from, and whether anything changed along the way. It does not tell you the result is right. That part is still science.</p>
+        </div>
+      </div> -->
+    </section>
+
+    <!-- ─────────────────────── 02 QUICKSTART ─────────────────────── -->
+    <section id="quickstart" class="block" aria-labelledby="quickstart-title">
+      <div class="wrap">
+        <div class="sheet-row">
+          <p class="label">ZEROTRUST <span class="slash">/</span> Terminal</p>
+          <p class="label">[02] Quickstart</p>
+        </div>
+
+        <div class="section-head">
+          <h2 id="quickstart-title">Three commands to a verifiable result.</h2>
+          <p>One mark. Native to the terminal. Built to stay small.</p>
+        </div>
+
+        <!-- EDIT BEFORE LAUNCH: these commands follow the brand sheet's illustrative CLI.
+             Replace them with the real install line and subcommands. -->
+        <ol class="steps">
+          <li class="step">
+            <div class="step-copy">
+              <span class="n">01</span>
+              <h3>Install</h3>
+              <p>A single command-line tool. Plain ASCII output, no color dependency.</p>
+            </div>
+            <div class="code">
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>pip install zerotrust-cli</span></code></pre>
+              <button type="button" class="copy" data-copy="pip install zerotrust-cli" aria-label="Copy install command">copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-copy">
+              <span class="n">02</span>
+              <h3>Record</h3>
+              <p>Wrap the command that produces your result. The data, code, run and evaluation are bound into one signed bundle.</p>
+            </div>
+            <div class="code">
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust run -- python analysis.py</span><span class="out">[0] Bound 4 artifact classes.
+    Wrote ./result.zt</span></code></pre>
+              <button type="button" class="copy" data-copy="zerotrust run -- python analysis.py" aria-label="Copy record command">copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-copy">
+              <span class="n">03</span>
+              <h3>Verify</h3>
+              <p>Hand the bundle to a co-author, a reviewer or a CI job. Same evidence, same verdict. <a href="#demo">Watch it run <span aria-hidden="true">↓</span></a></p>
+            </div>
+            <div class="code">
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./result.zt</span><span class="out">[0] Provenance verified for 4 artifact classes.
+    This does not establish scientific validity.</span></code></pre>
+              <button type="button" class="copy" data-copy="zerotrust verify ./result.zt" aria-label="Copy verify command">copy</button>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ────────────────────────── 03 DEMO ────────────────────────── -->
+    <section id="demo" class="block" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="sheet-row">
+          <p class="label">ZEROTRUST <span class="slash">/</span> Verification</p>
+          <p class="label">[03] Demo</p>
+        </div>
+
+        <div class="section-head">
+          <h2 id="demo-title">Go on. Try to fake a result.</h2>
+          <p>This bundle binds one reported result to its data, code, run and evaluation. Change anything: a number, a row, a single character. Verification fails loudly, in plain text.</p>
+        </div>
+
+        <div class="lab" id="lab">
+          <div class="bundle">
+            <div class="bundle-head">
+              <span>result.zt</span>
+              <span>Evidence bundle</span>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Files in the evidence bundle">
+              <button type="button" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true">data</button>
+              <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">code</button>
+              <button type="button" role="tab" id="tab-execution" aria-controls="panel-execution" aria-selected="false" tabindex="-1">execution</button>
+              <button type="button" role="tab" id="tab-evaluation" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1">evaluation</button>
+              <button type="button" role="tab" id="tab-manifest" aria-controls="panel-manifest" aria-selected="false" tabindex="-1">manifest</button>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-data" aria-labelledby="tab-data">
+              <label for="file-data">trials.csv</label>
+              <textarea id="file-data" data-file="data" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">id,arm,baseline,week12
+001,treatment,7.9,6.1
+002,control,8.1,7.8
+003,treatment,8.4,6.6
+004,control,7.7,7.5
+005,treatment,8.0,7.9
+006,control,8.3,8.0
+</textarea>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-code" aria-labelledby="tab-code">
+              <label for="file-code">analysis.py</label>
+              <textarea id="file-code" data-file="code" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">import pandas as pd
+
+df = pd.read_csv("trials.csv")
+df["change"] = df.week12 - df.baseline
+
+effect = df.groupby("arm").change.mean()
+print(round(effect.treatment - effect.control, 2))
+</textarea>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-execution" aria-labelledby="tab-execution">
+              <label for="file-execution">run.json</label>
+              <textarea id="file-execution" data-file="execution" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
+  "command": "python analysis.py",
+  "started": "2026-12-03T09:41:07Z",
+  "host": "lab-node-04",
+  "exit_code": 0,
+  "stdout": "-0.97"
+}
+</textarea>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-evaluation" aria-labelledby="tab-evaluation">
+              <label for="file-evaluation">eval.json</label>
+              <textarea id="file-evaluation" data-file="evaluation" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
+  "metric": "mean_difference",
+  "value": -0.97,
+  "n": 6
+}
+</textarea>
+            </div>
+
+            <div class="tabpanel" role="tabpanel" id="panel-manifest" aria-labelledby="tab-manifest">
+              <label for="file-manifest">manifest.json <span id="sig-note">signed</span></label>
+              <textarea id="file-manifest" data-file="manifest" class="wrap-all" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">{
+  "data": "sha256:computed in your browser",
+  "code": "sha256:computed in your browser",
+  "execution": "sha256:computed in your browser",
+  "evaluation": "sha256:computed in your browser"
+}
+</textarea>
+            </div>
+
+            <div class="cheats">
+              <p class="label">Or let the page cheat for you</p>
+              <div class="cheat-row">
+                <button type="button" data-cheat="evaluation">Inflate the effect</button>
+                <button type="button" data-cheat="data">Drop row 005</button>
+                <button type="button" data-cheat="code">Add a quiet filter</button>
+                <button type="button" data-cheat="manifest">Forge the manifest</button>
+                <button type="button" data-cheat="reset">Restore the original</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="term">
+            <div class="term-head">
+              <span>zerotrust<span class="wide"> — verification session</span></span>
+              <span>Illustrative CLI</span>
+            </div>
+            <div class="term-body" id="term">
+              <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./result.zt</div>
+              <div class="tl mark">[0] ZEROTRUST</div>
+              <div class="tl sub">Independent provenance verification.</div>
+              <div class="tl chk first"><span class="st">[ok]</span><span class="cls">data</span><span class="msg">digest matches authenticated manifest</span></div>
+              <div class="tl chk"><span class="st">[ok]</span><span class="cls">code</span><span class="msg">source revision matches manifest</span></div>
+              <div class="tl chk"><span class="st">[ok]</span><span class="cls">execution</span><span class="msg">signed run record authenticated</span></div>
+              <div class="tl chk"><span class="st">[ok]</span><span class="cls">evaluation</span><span class="msg">evaluation record authenticated</span></div>
+              <div class="tl verdict">[0] Provenance verified for 4 artifact classes.</div>
+              <div class="tl sub">This does not establish scientific validity.</div>
+            </div>
+            <button type="button" class="rerun" id="rerun"><span class="prompt" aria-hidden="true">$ </span>verify again <span aria-hidden="true">↵</span></button>
+          </div>
+        </div>
+
+        <p class="coach" id="coach" role="status" aria-live="polite">All four classes check out. Now change something.</p>
+        <noscript><p class="fine">The interactive demo needs JavaScript. The transcript above shows a successful verification.</p></noscript>
+        <p class="fine">Interface concept. Commands and output are illustrative. The SHA-256 digests and the signature check are real: they run in your browser, and nothing leaves this page.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="chain" aria-hidden="true">[0][0][0][0][0][0]</p>
+
+      <div class="foot-grid">
+        <div class="foot-id">
+          <a class="sig" href="#top">[0] ZEROTRUST</a>
+          <p>Scientific integrity infrastructure for AI-assisted research.</p>
+        </div>
+
+        <nav aria-label="Footer">
+          <ul>
+            <li><a href="#intro">Intro</a></li>
+            <li><a href="#quickstart">Quickstart</a></li>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="https://github.com/zerotrust-cli/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </nav>
+
+        <p class="foot-zero">0 trackers. 0 cookies. 0 third-party requests. Nothing assumed, so check: view source.</p>
+      </div>
+
+      <div class="sheet-row foot-rule">
+        <p class="label">Trace the result. Verify the provenance.</p>
+        <p class="label">Provenance ≠ scientific validity</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[fail] Route not found — ZEROTRUST</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F1F0EB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
+  <!-- Absolute paths: this page is served from any missing URL. -->
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <script src="/assets/js/theme.js"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+</head>
+
+<body>
+  <main class="wrap lost">
+    <a class="sig" href="/">[0] ZEROTRUST</a>
+
+    <h1 class="vh">Page not found</h1>
+
+    <div class="term">
+      <div class="term-head">
+        <span>zerotrust — verification session</span>
+        <span>404</span>
+      </div>
+      <div class="term-body">
+        <div class="tl cmd"><span class="prompt" aria-hidden="true">$ </span>zerotrust verify ./this-page</div>
+        <div class="tl chk first"><span class="st st-fail">[fail]</span><span class="cls">route</span><span class="msg">not found</span></div>
+        <div class="tl verdict"><span class="st st-fail">[fail]</span>Provenance not verified.</div>
+        <div class="tl sub">Nothing lives at this address. Nothing assumed, either.</div>
+      </div>
+    </div>
+
+    <p><a class="btn" href="/">Back to the start <span aria-hidden="true">→</span></a></p>
+  </main>
+</body>
+</html>
