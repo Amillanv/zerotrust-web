@@ -63,13 +63,28 @@ The hero is one full-window field of `[0]` marks. On load the marks resolve into
 - **Grid.** A cell is `4ch` wide and one row tall. Body text is the field size (four letters to a cell) and the headline is `--h1-scale` times that (set on `.hero` in `main.css`; 1, 2 or 4 keep it locked to the grid). `--f` on `.hero` sets the field size itself.
 - **Brightness.** `.field i { opacity }` in `main.css` is how bright a mark is at rest (0.03). Change it there; `main.js` reads it.
 - **Clearing.** There is no edge around the text. At rest the marks thin out toward the text block over `REACH` rows, so the words sit in one soft clearing. Marks inside the clearing are still there: a light shows them, dimming over the last `EDGE` rows before a line of text.
-- **Pointer.** A soft light eases after the cursor, leaves a faint trace of the exact path for a few seconds, and a click sends a ring out through the field. When nothing is moving, a light runs a short route through the marks on its own. The timings and sizes are the constants in `initHero` in `main.js`.
-- **Restraint.** The entrance is skipped for `prefers-reduced-motion`, on any click, key or scroll, and when the page loads already scrolled. Reduced motion also turns off the ripple and the idle routes. Without JavaScript the text is simply there.
+- **Pointer.** The pointer is a flashlight: a soft light eases after it and leaves a faint trace of the exact path for a few seconds. A click sends a ring out through the field. Nothing lights up on its own. The timings and sizes are the constants in `initHero` in `main.js`.
+- **Eyes.** Each mark is an eye, and it shuts when it is seen: a mark that a light reaches turns from `[0]` to `[-]`, and opens again as the light leaves it. `SHUT_AT` and `OPEN_AT` in `initHero` set how lit a mark must be. The entrance does not shut them: there the marks are turning into text.
+- **Restraint.** The entrance is skipped for `prefers-reduced-motion`, on any click, key or scroll, and when the page loads already scrolled. Reduced motion also turns off the ripple. Without JavaScript the text is simply there.
+
+## The cell
+
+In section 01.1 the mark is also a cell with an agent in it. At rest it is `[0]`. Then the cell opens, the 0 becomes a face, it looks around, pushes each wall, and settles back into the mark.
+
+- **Markup.** One element, `.cell`, in `index.html`. Copy it to show the cell somewhere else: `main.js` starts every `.cell-mark` on the page.
+- **Frames.** `CELL_FRAMES` in `main.js`: the five characters between the walls, and how long each stays. Keep each frame five characters long.
+- **Restraint.** It plays only while it is on screen, and pointing at it starts it at once. With `prefers-reduced-motion` the agent is shown still. Only transforms move, so the page does not shift. The header signature is not animated.
+
+## The chain in the footer, and the signature
+
+The six marks in the footer watch. Each 0 moves a hair inside its brackets toward the pointer. With no pointer to follow (a phone, or a still mouse) they look around on their own, and each one blinks at its own moment. `initEyes` in `main.js` has it; `REACH_X` and `REACH_Y` set how far a 0 can move. It runs only while the footer is on screen, and not at all with `prefers-reduced-motion`.
+
+The 0 of the signature in the header does the same, more quietly: it follows the mouse and blinks, and on a phone it only blinks. A blink is a CSS class (`shut`), not a change of text, so the link keeps its name.
 
 ## Brand rules the code follows
 
 - Two colors: Carbon and Chalk `#F1F0EB`. Everything else is a tint of those. Carbon is `--carbon` in `main.css`, currently `#0A0A0A` (the brand sheets specify `#151918`). Changing it there recolors the page, the hero and the browser toolbar; the `theme-color` tags in `index.html` and `404.html` and `theme_color` in `site.webmanifest` are static copies to update by hand. The icons and the social card are images and keep the color they were drawn with.
 - The hero is always Carbon, in both themes, so in the dark theme the hero, the header and the page are one surface.
 - Color supports hierarchy, never trust. Status is always a text label (`[ok]`, `[fail]`, `[skip]`); failure is shown in reverse video, never red.
-- The `[0]` mark is set in IBM Plex Mono Medium and is never stretched, recolored or given effects.
+- The `[0]` mark is set in IBM Plex Mono Medium and is never stretched or recolored. One exception, by the owner's choice: in the header signature and the footer chain the 0 moves a hair inside its brackets and blinks.
 - The demo is labelled as an illustrative interface. Its SHA-256 digests and signature check are real (WebCrypto, in the browser).

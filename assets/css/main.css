@@ -249,7 +249,8 @@ code, pre, textarea { font-family: var(--mono); }
   gap: 1rem;
   height: var(--bar);
 }
-/* The signature. Keep intact: no stretch, no effects. */
+/* The signature. No stretch, no recolor. Its 0 is an eye, as in the footer: it turns a hair
+   toward the mouse and blinks (.eye, further down). */
 .sig {
   font: 500 1.0625rem/1 var(--mono);
   color: var(--ink);
@@ -458,6 +459,7 @@ h1 {
   opacity: 0.03;
 }
 .field i::before { content: "[0]"; }
+.field i.shut::before { content: "[-]"; }           /* seen, the eye shuts */
 .field i.x { visibility: hidden; }
 
 /* Typed entrance. The text is in the document from the start; it is only held back until
@@ -500,11 +502,25 @@ h1 {
   gap: 2.5rem var(--gap);
 }
 .split-head h2 { margin-top: 1.25rem; max-width: 12em; }
-.split-head > p:last-child {
+.split-head h2 + p {
   max-width: 31em;
   margin-top: 1.5rem;
   color: var(--muted);
 }
+
+/* The mark as a cell: an agent in the brackets. The element is always seven characters wide.
+   At rest the right wall sits four characters in, so what shows is the mark, [0]. When the
+   cell opens, the wall slides out and main.js plays the frames. Only transforms move, so
+   nothing else on the page shifts. */
+.cell {
+  margin-top: clamp(2.25rem, 4.5vw, 3.75rem);
+  font: 500 clamp(2.75rem, 2rem + 3.2vw, 4.75rem)/1 var(--mono);
+  white-space: pre;
+  user-select: none;
+}
+.cell-mark, .cell-wall { display: inline-block; }
+.cell-wall:last-child { transform: translateX(-4ch); }
+.cell-mark.open .cell-wall:last-child { transform: none; }
 .classes li {
   display: grid;
   grid-template-columns: 2.5rem 1fr;
@@ -791,11 +807,23 @@ h1 {
   padding-block: clamp(3rem, 6vw, 5rem) 2rem;
   border-top: 1px solid var(--line);
 }
-/* The evidence chain: an identity motif. Not a progress bar, score or seal. */
+/* The evidence chain: an identity motif. Not a progress bar, score or seal.
+   Each 0 is an eye: main.js moves it a hair inside its brackets, toward what it watches. */
 .chain {
   font: 500 clamp(1.375rem, 7.4vw, 3.25rem)/1 var(--mono);
   white-space: nowrap;
   user-select: none;
+}
+.eye i { display: inline-block; position: relative; font-style: normal; }
+/* A blink: for an instant the 0 gives way to a dash. The text of the page never changes,
+   so a link keeps its name and a copy of the mark is still [0]. */
+.eye i.shut { color: transparent; }
+.eye i.shut::after {
+  content: "-";
+  content: "-" / "";                   /* where supported: not read out */
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
 }
 .foot-grid {
   display: grid;
@@ -903,6 +931,12 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
 /* ── Motion ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .cell-wall { transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  /* The agent pushes a wall. The wall gives a hair, twice, and holds. */
+  .cell-mark[data-act="right"] .cell-wall:last-child { animation: hold-right 0.3s ease-in-out 2; }
+  .cell-mark[data-act="left"] .cell-wall:first-child { animation: hold-left 0.3s ease-in-out 2; }
+  @keyframes hold-right { 50% { transform: translateX(0.045em); } }
+  @keyframes hold-left { 50% { transform: translateX(-0.045em); } }
   .tl.in { animation: rise 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   @keyframes rise {
     from { opacity: 0; transform: translateY(3px); }

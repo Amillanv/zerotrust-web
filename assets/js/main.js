@@ -8,6 +8,8 @@
   const root = document.documentElement;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  // An observer can report several changes at once, oldest first. Only the newest is true now.
+  const latest = (entries) => entries[entries.length - 1];
 
   /* ── Theme: the brand's two swatches ───────────────────── */
   // Follows the system unless a swatch is picked; picking the system's own
@@ -47,7 +49,8 @@
   /* ── Header: wears the hero's colors while the hero is on screen ── */
   const bar = $('.site-header');
   if (hero && bar && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = latest(entries);
       overHero = entry.isIntersecting;
       root.classList.toggle('past-hero', !overHero);
       paintChrome();
@@ -143,11 +146,15 @@
 
     const probe = { x: 0, y: 0, tx: 0, ty: 0, on: false };   // the light; it glides after the pointer
     const ripples = [];
-    const packets = [];
     let phase = 'waiting';               // waiting -> typing -> done
     let skip = false;
     let onScreen = true;
-    let lastMove = 0;
+
+    // Each mark is an eye, and it shuts when it is seen: a mark that a light reaches turns
+    // from [0] to [-], and opens again as the light leaves it.
+    const SHUT_AT = 0.16;                // how lit a mark must be to shut
+    const OPEN_AT = 0.12;                // ...and how dim before it opens again
+    let closed = new Uint8Array(0);
 
     /* Geometry */
 
@@ -185,9 +192,9 @@
       gain = new Float32Array(count).fill(1);
       soft = [];
       opening = 1;
+      closed = new Uint8Array(count);
       live.clear();
       ripples.length = 0;
-      packets.length = 0;
       grid.replaceChildren(...cells);
       return true;
     }
@@ -389,40 +396,6 @@
       }
     }
 
-    // When nobody is tracing, a light runs a short route through the field by
-    // itself: six marks along a row (the evidence chain), a turn, a few rows, a turn.
-    function send() {
-      for (let tries = 0; tries < 16; tries++) {
-        // From under the pointer if it is resting on the field, otherwise from anywhere.
-        const here = probe.on && tries === 0;
-        const c = here ? Math.floor(probe.x / cellW) : Math.floor(Math.random() * cols);
-        const r = here ? Math.floor(probe.y / cellH) : Math.floor(Math.random() * rows);
-        if (!inGrid(c, r) || gone[r * cols + c] || near[r * cols + c] < 0.6) continue;
-        packets.push({ c, r, dc: Math.random() < 0.5 ? 1 : -1, dr: 0, run: 6, turns: 2, wait: 0 });
-        wake();
-        return;
-      }
-    }
-
-    function route(dt) {
-      for (let n = packets.length - 1; n >= 0; n--) {
-        const p = packets[n];
-        p.wait -= dt;
-        while (p.wait <= 0) {
-          if (!inGrid(p.c, p.r) || gone[p.r * cols + p.c]) { packets.splice(n, 1); break; }
-          glow(p.r * cols + p.c, 1, 0.42);
-          if (--p.run <= 0) {
-            if (--p.turns < 0) { packets.splice(n, 1); break; }
-            if (p.dc) { p.dc = 0; p.dr = Math.random() < 0.5 ? 1 : -1; p.run = 3 + Math.floor(Math.random() * 4); }
-            else { p.dr = 0; p.dc = Math.random() < 0.5 ? 1 : -1; p.run = 6; }
-          }
-          p.c += p.dc;
-          p.r += p.dr;
-          p.wait += p.dc ? 0.05 : 0.036;            // the same speed on screen along a row or a column
-        }
-      }
-    }
-
     // One loop drives every light. It only runs while something is lit.
     let raf = 0, then = 0;
 
@@ -441,7 +414,6 @@
 
       follow(dt);
       spread(dt);
-      route(dt);
 
       // The clearing around the text opens once, as the entrance finishes.
       if (opening < 1) {
@@ -455,6 +427,11 @@
 
       for (const i of live) {
         const level = Math.max(fast[i], slow[i], ring[i]);
+        // Seen, the eye shuts. Not during the entrance: there the marks are turning into text.
+        if (closed[i] ? level < OPEN_AT : phase === 'done' && level > SHUT_AT) {
+          closed[i] ^= 1;
+          cells[i].classList.toggle('shut', Boolean(closed[i]));
+        }
         if (level < 0.01) {
           fast[i] = slow[i] = ring[i] = shown[i] = 0;
           live.delete(i);
@@ -465,7 +442,7 @@
         }
       }
 
-      const busy = live.size || probe.on || ripples.length || packets.length || opening < 1;
+      const busy = live.size || probe.on || ripples.length || opening < 1;
       raf = busy && onScreen ? requestAnimationFrame(frame) : 0;
     }
 
@@ -476,7 +453,12 @@
     function split(block) {
       const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
       const nodes = [];
-      while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('button')) nodes.push(walker.currentNode);
+      // Blank text between elements stays as it is: it shows nothing, and wrapped in a span
+      // it would count as an item of a flex or grid container and move the layout.
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.data.trim() && !node.parentElement.closest('button')) nodes.push(node);
+      }
       const undo = [];
       for (const node of nodes) {
         const holder = document.createElement('span');
@@ -596,7 +578,6 @@
       if (!cellW) return;
       [probe.tx, probe.ty] = local(e);
       if (!probe.on) { probe.x = probe.tx; probe.y = probe.ty; probe.on = true; }
-      lastMove = performance.now();
       wake();
     });
     const release = () => { probe.on = false; };
@@ -608,14 +589,9 @@
       ripple(...local(e));
     });
 
-    setInterval(() => {
-      if (phase !== 'done' || reduceMotion.matches || document.hidden || !onScreen || !cols) return;
-      if (packets.length || performance.now() - lastMove < 2200) return;
-      send();
-    }, 3200);
-
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
+      new IntersectionObserver((entries) => {
+        const entry = latest(entries);
         onScreen = entry.isIntersecting;
         if (onScreen && (live.size || probe.on || opening < 1)) wake();
       }).observe(hero);
@@ -976,7 +952,8 @@
 
     // Replay the session the first time the terminal scrolls into view.
     if ('IntersectionObserver' in window) {
-      const once = new IntersectionObserver(([entry]) => {
+      const once = new IntersectionObserver((entries) => {
+        const entry = latest(entries);
         if (!entry.isIntersecting) return;
         once.disconnect();
         run();
@@ -984,6 +961,176 @@
       once.observe(term);
     } else {
       run({ quick: true });
+    }
+  }
+
+  /* ── The 0 as an eye: the footer chain and the signature ── */
+  // In the footer the six look around on their own when the pointer is still, and they
+  // look at a tap. The signature is quieter: it follows the mouse and blinks, and on a
+  // phone it only blinks.
+  const chain = $('.chain');
+  if (chain) initEyes(chain, { wander: true, touch: true, scroll: true, blink: [900, 3300] });
+  const signature = $('.site-header .sig');
+  if (signature) initEyes(signature, { blink: [2600, 7000] });
+
+  function initEyes(root, { wander = false, touch = false, scroll = false, blink = [900, 3300] } = {}) {
+    const eyes = $$('.eye i', root).map((el) => ({ el, cell: el.parentElement, x: 0, y: 0 }));
+    if (!eyes.length || reduceMotion.matches) return;
+
+    const REACH_X = 0.07;                // how far a 0 can move inside its brackets, in ems: it never touches them
+    const REACH_Y = 0.07;
+    const gaze = { x: 0, y: 0, rest: true };   // the point they look at, in the window; rest: straight ahead
+    let size = 16;
+    let onScreen = false;
+    let lastPointer = -Infinity;
+    let raf = 0, then = 0, wanderTimer, blinkTimer;
+
+    function frame(now) {
+      const ease = 1 - Math.exp(-Math.min(0.05, (now - then) / 1000) / 0.09);
+      then = now;
+      let moving = false;
+      for (const eye of eyes) {
+        let tx = 0, ty = 0;
+        if (!gaze.rest) {
+          const box = eye.cell.getBoundingClientRect();
+          const dx = gaze.x - (box.left + box.width / 2);
+          const dy = gaze.y - (box.top + box.height / 2);
+          const far = Math.hypot(dx, dy) || 1;
+          const pull = Math.min(1, far / (size * 2.5));     // something close is looked at gently
+          tx = (dx / far) * pull * size * REACH_X;
+          ty = (dy / far) * pull * size * REACH_Y;
+        }
+        eye.x += (tx - eye.x) * ease;
+        eye.y += (ty - eye.y) * ease;
+        if (Math.abs(tx - eye.x) + Math.abs(ty - eye.y) > 0.04) moving = true;
+        eye.el.style.transform = `translate(${eye.x.toFixed(2)}px, ${eye.y.toFixed(2)}px)`;
+      }
+      raf = moving && onScreen ? requestAnimationFrame(frame) : 0;
+    }
+    function wake() {
+      if (raf || !onScreen) return;
+      size = parseFloat(getComputedStyle(root).fontSize);
+      then = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    // The pointer is the most interesting thing on the page.
+    const watch = (e) => {
+      if (!touch && e.pointerType !== 'mouse') return;
+      gaze.x = e.clientX;
+      gaze.y = e.clientY;
+      gaze.rest = false;
+      lastPointer = performance.now();
+      wake();
+    };
+    addEventListener('pointermove', watch, { passive: true });
+    addEventListener('pointerdown', watch, { passive: true });
+    // The mouse left the window: straight ahead again.
+    document.documentElement.addEventListener('mouseleave', () => { gaze.rest = true; wake(); });
+    if (scroll) addEventListener('scroll', wake, { passive: true });    // the page moved under a still pointer
+
+    // With nothing to follow, they look around on their own, and now and then straight ahead.
+    function lookAround() {
+      clearTimeout(wanderTimer);
+      if (!onScreen) return;
+      if (!document.hidden && performance.now() - lastPointer > 2600) {
+        // Somewhere around the marks: mostly above them, where the page is.
+        const first = eyes[0].cell.getBoundingClientRect();
+        const last = eyes.at(-1).cell.getBoundingClientRect();
+        gaze.rest = Math.random() < 0.3;
+        gaze.x = first.left + (last.right - first.left) * (Math.random() * 1.8 - 0.4);
+        gaze.y = first.top - size * (Math.random() * 5 - 1);
+        wake();
+      }
+      wanderTimer = setTimeout(lookAround, 1300 + Math.random() * 2200);
+    }
+
+    // One of them blinks, at its own moment. Rarely, all of them.
+    function doBlink() {
+      clearTimeout(blinkTimer);
+      if (!onScreen) return;
+      if (!document.hidden) {
+        const some = Math.random() < 0.12 ? eyes : [eyes[Math.floor(Math.random() * eyes.length)]];
+        for (const eye of some) eye.el.classList.add('shut');
+        setTimeout(() => { for (const eye of some) eye.el.classList.remove('shut'); }, 130);
+      }
+      blinkTimer = setTimeout(doBlink, blink[0] + Math.random() * (blink[1] - blink[0]));
+    }
+
+    const start = (visible) => {
+      onScreen = visible;
+      clearTimeout(wanderTimer);
+      clearTimeout(blinkTimer);
+      if (!visible) return;
+      wake();
+      if (wander) wanderTimer = setTimeout(lookAround, 1200);
+      blinkTimer = setTimeout(doBlink, blink[0] * 0.6 + Math.random() * blink[0]);
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver((entries) => start(latest(entries).isIntersecting)).observe(root);
+    else start(true);
+  }
+
+  /* ── The mark as a cell: an agent in the brackets ──────── */
+  // Each frame is the five characters between the walls, and how long it stays (ms).
+  // `right` and `left` are the frames where the agent pushes that wall.
+  const CELL_REST = '0    ';
+  const CELL_FRAMES = [
+    [' 0   ', 80], ['  0  ', 460],                                        // the 0 walks to the middle
+    [' o_o ', 760], [' -_- ', 110], [' o_o ', 520],                       // ...and wakes up
+    [' >_> ', 540], [' <_< ', 540], [' o_o ', 300],                       // is anyone looking?
+    ['  o_o', 320], ['  >_<', 700, 'right'], ['  o_o', 380],              // the right wall
+    [' o_o ', 150], ['o_o  ', 320], ['>_<  ', 700, 'left'], ['o_o  ', 380],   // the left wall
+    [' o_o ', 420], [' ._. ', 900], [' -_- ', 150], [' o_o ', 480],       // no way out
+    ['  0  ', 320], [' 0   ', 80],                                        // back to a 0
+  ];
+  $$('.cell-mark').forEach(initCell);
+
+  function initCell(mark) {
+    const inner = $('.cell-in', mark);
+    if (!inner) return;
+    if (reduceMotion.matches) {          // no motion: the agent is simply there
+      mark.classList.add('open');
+      inner.textContent = ' o_o ';
+      return;
+    }
+    let playing = false;
+    let onScreen = false;
+    let timer;
+
+    async function play() {
+      if (playing) return;
+      playing = true;
+      clearTimeout(timer);
+      mark.classList.add('open');
+      await sleep(260);
+      for (const [text, ms, act] of CELL_FRAMES) {
+        inner.textContent = text;
+        if (act) mark.dataset.act = act; else delete mark.dataset.act;
+        await sleep(ms);
+      }
+      inner.textContent = CELL_REST;
+      mark.classList.remove('open');
+      await sleep(500);
+      playing = false;
+      again(5200);
+    }
+    // It plays only while it is on screen and the tab is in front.
+    function again(wait) {
+      clearTimeout(timer);
+      if (onScreen && !document.hidden) timer = setTimeout(play, wait);
+    }
+
+    mark.addEventListener('pointerenter', play);
+    document.addEventListener('visibilitychange', () => again(1200));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        const entry = latest(entries);
+        onScreen = entry.isIntersecting;
+        if (onScreen) { if (!playing) again(900); } else clearTimeout(timer);
+      }, { threshold: 0.6 }).observe(mark);
+    } else {
+      onScreen = true;
+      again(900);
     }
   }
 

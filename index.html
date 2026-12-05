@@ -20,10 +20,10 @@
   <!-- Browsers and GitHub Pages keep CSS and JS for a while. When one of these files changes,
        change the number after ?v= on all four lines (and on the two in 404.html), so the new
        page never runs with an old script or style. -->
-  <link rel="stylesheet" href="assets/css/main.css?v=20261204">
-  <script src="assets/js/theme.js?v=20261204"></script>
-  <script src="assets/js/cases.js?v=20261204" defer></script>
-  <script src="assets/js/main.js?v=20261204" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=2026120402">
+  <script src="assets/js/theme.js?v=2026120402"></script>
+  <script src="assets/js/cases.js?v=2026120402" defer></script>
+  <script src="assets/js/main.js?v=2026120402" defer></script>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -81,14 +81,16 @@
   <header class="site-header">
     <div class="wrap bar">
       <div class="brand">
-        <a class="sig" href="#top">[0]<span class="sig-word"> ZEROTRUST</span></a>
+        <!-- The 0 of the signature follows the mouse and blinks (initEyes in main.js).
+             The label keeps the link's name exact: without it the moving 0 reads as "[ 0 ]". -->
+        <a class="sig" href="#top" aria-label="[0] ZEROTRUST"><span class="eye">[<i>0</i>]</span><span class="sig-word"> ZEROTRUST</span></a>
         <!-- Release stage. Change the word here, or delete the line to drop the tag. -->
         <a class="stage" href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener" title="v0.1.0-alpha.1">alpha</a>
       </div>
 
       <nav class="nav" aria-label="Sections">
         <ol>
-          <li><a href="#intro"><span class="k" aria-hidden="true"><span>[</span>01<span>]</span></span><span class="t">Intro</span></a></li>
+          <li><a href="#intro" aria-current="true"><span class="k" aria-hidden="true"><span>[</span>01<span>]</span></span><span class="t">Intro</span></a></li>
           <li><a href="#quickstart"><span class="k" aria-hidden="true"><span>[</span>02<span>]</span></span><span class="t">Quickstart</span></a></li>
           <li><a href="#demo"><span class="k" aria-hidden="true"><span>[</span>03<span>]</span></span><span class="t">Demo</span></a></li>
         </ol>
@@ -155,6 +157,11 @@
           <p class="label">01.1 <span class="slash">/</span> How it works</p>
           <h2>The agent must not control the evidence that judges its work.</h2>
           <p>The same agent can write the acquisition code, modify the data, train the model, implement the evaluation and report the results. That is an enormous concentration of trust.</p>
+
+          <!-- The mark as a cell. At rest it is the mark; then the 0 wakes up as an agent and
+               tries the walls. The frames are in main.js (initCell). Decorative: hidden from
+               screen readers. To use it somewhere else, copy this one element. -->
+          <div class="cell" aria-hidden="true"><span class="cell-mark"><span class="cell-wall">[</span><span class="cell-in">0    </span><span class="cell-wall">]</span></span></div>
         </div>
 
         <ol class="classes">
@@ -343,7 +350,9 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p class="chain" aria-hidden="true">[0][0][0][0][0][0]</p>
+      <!-- The chain watches. Each 0 turns toward the pointer, and blinks (initEyes in main.js).
+           Without the script it is the plain chain. -->
+      <p class="chain" aria-hidden="true"><span class="eye">[<i>0</i>]</span><span class="eye">[<i>0</i>]</span><span class="eye">[<i>0</i>]</span><span class="eye">[<i>0</i>]</span><span class="eye">[<i>0</i>]</span><span class="eye">[<i>0</i>]</span></p>
 
       <div class="foot-grid">
         <div class="foot-id">
