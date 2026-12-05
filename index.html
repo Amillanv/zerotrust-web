@@ -204,7 +204,7 @@
 
         <div class="section-head">
           <h2 id="quickstart-title">Three commands to a verifiable result.</h2>
-          <p>Written in Rust. Two direct dependencies. No model or network in a verdict.One mark. Native to the terminal. Built to stay small.</p>
+          <p>Written in Rust. Two direct dependencies. No model or network in a verdict.</p>
         </div>
 
         <!-- These are the commands of the README at v0.1.0-alpha.1, with their real output. -->
@@ -320,22 +320,17 @@
           <div>
             <h3 class="label">Today <span class="slash">/</span> v0.1.0-alpha.1</h3>
             <dl>
-              <div><dt>One bit changes in a protected file.</dt><dd><code>FAIL</code>, with the name of the file and the blocks that changed.</dd></div>
-              <div><dt>A protected file is deleted, or a new file is in a protected folder.</dt><dd><code>FAIL</code>, with the name of the file.</dd></div>
-              <div><dt>The policy of the project changes.</dt><dd><code>FAIL</code>. The sealed policy decides which files <code>verify</code> examines.</dd></div>
-              <div><dt><code>verify</code> cannot read a protected file.</dt><dd><code>ERROR</code>. A check that did not run is not a pass.</dd></div>
-              <div><dt>The anchor has a different signing key.</dt><dd><code>FAIL</code> with the expected fingerprint.</dd></div>
-              <div><dt>An older seal is restored.</dt><dd><code>FAIL</code> with the trusted minimum seal number.</dd></div>
-              <div><dt>No change.</dt><dd><code>PASS</code>, in one line.</dd></div>
+              <div><dt><span class="n">Stage 1</span><code>Artifact integrity</code></dt><dd>Know whether your data, ground truth or evaluation code changed.</dd></div>
+              <div><dt><span class="n">Stage 2</span><code>Verification integrity</code></dt><dd>Verify changes against a baseline the agent cannot authorize.</dd></div>
             </dl>
           </div>
           <div>
             <h3 class="label">Tomorrow <span class="slash">/</span> not built</h3>
             <dl>
-              <div><dt><span class="n">Stage 3</span><code>run</code> and <code>audit</code></dt><dd>Independent evidence of how a result was produced and evaluated.</dd></div>
-              <div><dt><span class="n">Stage 4</span><code>append_only</code></dt><dd>The verdict names each record that changed.</dd></div>
-              <div><dt><span class="n">Stage 5</span><code>reproduce</code></dt><dd>A second run of a receipt gives the same results, or zerotrust shows the difference.</dd></div>
-              <div><dt><span class="n">Stage 6 and up</span>One reader in each stage</dt><dd>XLSX, NPZ, OWL, images, and others.</dd></div>
+              <div><dt><span class="n">Stage 3</span><code>Experimental integrity</code></dt><dd>Establish how a result was produced and evaluated.</dd></div>
+              <div><dt><span class="n">Stage 4</span><code>Historical integrity</code></dt><dd>Add observations without rewriting the past.</dd></div>
+              <div><dt><span class="n">Stage 5</span><code>Reproducibility</code></dt><dd>Repeat an experiment and establish what differs.</dd></div>
+              <div><dt><span class="n">Stage 6 +</span>Scientific formats</dt><dd>Locate changes in the units of your research.</dd></div>
             </dl>
           </div>
         </div>
