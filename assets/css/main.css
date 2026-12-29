@@ -301,11 +301,12 @@ a.stage:hover { color: var(--ink); border-color: var(--ink); }
   font: 400 0.8125rem/1 var(--mono);
   color: var(--muted);
   text-decoration: none;
+  white-space: nowrap;
   padding-block: 0.5rem;
   transition: color 0.2s ease;
 }
 .ext:hover { color: var(--ink); }
-.tools { display: flex; align-items: center; gap: 1.25rem; }
+.tools { display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 1.25rem); }
 
 /* Theme picker: the brand's two swatches. Follows the system until one is chosen. */
 .swatches { display: flex; gap: 0.25rem; }
@@ -468,12 +469,15 @@ h1 {
   visibility: hidden;
   animation: appear 0s linear 4s forwards;
 }
+/* The headline is not hidden while it waits, only transparent: a screen reader has the full
+   sentence from the first moment. While it types, main.js gives the heading its name. */
+.js .hero:not(.typing):not(.typed) h1[data-type] { visibility: visible; opacity: 0; }
 .hero.typing .ch {
   visibility: hidden;
   animation: appear 0s linear 8s forwards;
 }
 .hero.typing .ch.v { visibility: visible; }
-@keyframes appear { to { visibility: visible; } }
+@keyframes appear { to { visibility: visible; opacity: 1; } }
 
 /* Four properties, along the foot of the window. */
 .props {
@@ -600,6 +604,9 @@ h1 {
 .code .in { padding-left: 2ch; padding-right: 3.75rem; text-indent: -2ch; }
 .code .out { color: var(--muted); }
 .code .copy { position: absolute; top: 0.9375rem; right: 0.9375rem; background: var(--surface); }
+/* A code block with a line of words below it. */
+.code-col { align-self: start; min-width: 0; }
+.code-col .fine { margin-top: 0.75rem; }
 
 /* ── 03 Demo ───────────────────────────────────────────── */
 /* The example projects. The pressed one is in reverse video, as a failure is. */
@@ -742,11 +749,13 @@ h1 {
 .term .prompt { color: var(--term-muted); }
 .tl { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tl.sub { padding-left: 4ch; color: var(--term-muted); }
+.tl.next { margin-top: 0.75rem; }                   /* a second command in the same terminal */
 .tl.after { margin-top: 0.75rem; color: var(--term-muted); }
 .tl.after + .tl { color: var(--term-muted); }
-/* The verdict is the first word. Fail loudly, in plain text: reverse video, never red. */
+/* The verdict is the first word. Fail loudly, in plain text: reverse video, never red.
+   REJECTED is the outcome of `validate` that says no: it is as loud as FAIL. */
 .st { font-weight: 500; }
-.st-fail, .st-error {
+.st-fail, .st-error, .st-rejected {
   padding-inline: 0.5ch;
   margin-left: -0.5ch;
   background: var(--term-ink);
@@ -871,27 +880,23 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
 
 /* ── Small screens ─────────────────────────────────────── */
 @media (max-width: 39.99rem) {
-  :root { --bar: 3.5rem; }
-  .ext { display: none; }
-  .hero-type { padding-block: var(--row); }
-  .nav ol { gap: 0.75rem; }
-  /* Only the current tab spells out its name; the others fold down to their brackets. */
-  .js .nav .t {
-    max-width: 0;
-    margin-left: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: max-width 0.3s ease, margin-left 0.3s ease, opacity 0.3s ease;
-  }
-  .js .nav a[aria-current] .t { max-width: 11ch; margin-left: 1ch; opacity: 1; }
-  /* The narrowest phones have no room for a spelled-out tab: brackets only. */
+  /* The bar has two rows: the mark, GitHub and the swatches, then the three tabs with their
+     names. One row has no room for all of them at 360px, and nothing is cut off or left out. */
+  :root { --bar: 5rem; }
+  .bar { flex-wrap: wrap; align-content: center; row-gap: 0.125rem; }
+  .nav { order: 1; flex-basis: 100%; }
+  .nav ol { gap: clamp(0.75rem, 4vw, 1.75rem); }
+  /* Below 360px the tabs are one size smaller, so the three names still fit. */
   @media (max-width: 22.49rem) {
-    .js .nav a[aria-current] .t { max-width: 0; margin-left: 0; opacity: 0; }
+    .nav ol { gap: 0.5rem; }
+    .nav a { font-size: 0.75rem; }
   }
+  .hero-type { padding-block: var(--row); }
   /* The mark stands alone on small screens; the wordmark stays in the accessible name. */
   .sig-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tools { gap: 0; }
+  .tools { gap: 0.875rem; }
   .term-head, .term-body, .rerun { padding-inline: 1.125rem; }
+  .term-head { flex-wrap: wrap; row-gap: 0.125rem; }   /* its two labels do not fit one line at 360px */
   .term-body { font-size: 0.8125rem; min-height: 9rem; }
   .tabpanel textarea { min-height: 11.5rem; }
   .rerun { font-size: 0.8125rem; }
@@ -901,7 +906,7 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
 }
 
 /* ── Medium and up ─────────────────────────────────────── */
-@media (min-width: 23.4375rem) {
+@media (min-width: 20rem) {
   .props { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -926,6 +931,15 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
   .lab { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .roadmap dl > div { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  /* Side by side, a row of "Today" is as tall as the same row of "Tomorrow": the two lists
+     share the rows of .roadmap. There is room for six stages in a list; a row with nothing
+     in it has no height. */
+  @supports (grid-template-rows: subgrid) {
+    .roadmap { row-gap: 0; }
+    .roadmap > div, .roadmap dl { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+    .roadmap > div { grid-row: span 7; }
+    .roadmap dl { grid-row: span 6; }
+  }
 }
 
 /* ── Motion ────────────────────────────────────────────── */
@@ -947,6 +961,9 @@ html:not(.js) .term-body { padding-bottom: 1.75rem; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn span, .nav .k span, .nav .t { transition: none; }
-  .js .hero [data-type] { visibility: visible; animation: none; }
+  .btn span, .nav .k span { transition: none; }
+  /* No entrance: the text is there at once. The selectors are as long as the ones that hold
+     the text back, so that these win. */
+  .js .hero:not(.typing):not(.typed) [data-type],
+  .js .hero:not(.typing):not(.typed) h1[data-type] { visibility: visible; opacity: 1; animation: none; }
 }

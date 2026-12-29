@@ -460,8 +460,16 @@
         if (node.data.trim() && !node.parentElement.closest('button')) nodes.push(node);
       }
       const undo = [];
+      // A heading that types itself must not be "Y", then "Yo", for a screen reader. Its name
+      // is the full sentence from the start, and the letters that appear are for the eye only.
+      const heading = block.matches('h1, h2, h3');
+      if (heading) {
+        block.setAttribute('aria-label', block.textContent.replace(/\s+/g, ' ').trim());
+        undo.push(() => block.removeAttribute('aria-label'));
+      }
       for (const node of nodes) {
         const holder = document.createElement('span');
+        if (heading) holder.setAttribute('aria-hidden', 'true');
         for (const char of node.data) {
           const ch = document.createElement('span');
           ch.className = 'ch';
@@ -628,6 +636,7 @@
   /* ── Demo: the check of `zerotrust verify`, in the browser ─── */
   // The projects and the wording are in cases.js. This copies the check of the
   // program: hashes of 1 MiB blocks, one signed seal, and the same output lines.
+  // `validate` is not copied: its lines are scripted, in the form that the program prints.
   const lab = $('#lab');
   if (lab && window.ZT_DEMO) initDemo(lab, window.ZT_DEMO);
 
@@ -635,6 +644,7 @@
     const POLICY = 'zerotrust.yaml';
     const ANCHOR = '../anchor/seals/1/manifest';
     const COMMAND = 'zerotrust verify';
+    const VALIDATE = 'zerotrust validate --key owner_key';
     const BLOCK = 1048576;
 
     const picker = $('#cases');
@@ -721,7 +731,7 @@
             const text = item.now.get(cheat.path);
             if (text.includes(cheat.find)) item.now.set(cheat.path, text.replace(cheat.find, cheat.put));
             select(cheat.path);
-            run();
+            run({ reveal: true });
             show();
           });
           return btn;
@@ -732,7 +742,7 @@
           btn.addEventListener('click', () => {
             for (const [path, text] of item.first) item.now.set(path, text);
             select(item.open);
-            run();
+            run({ reveal: true });
             show();
           });
           return btn;
@@ -899,56 +909,105 @@
       el('div', 'tl out', result.ok ? '0' : '1'),
     ];
 
+    // What `validate` prints for a judgment of REJECTED, and its status. Scripted: this page
+    // runs no scoring. The measurement is what the sealed scoring prints, with its newline:
+    // the program counts that byte, and shows it as the two characters \n.
+    function judgment(item) {
+      const { metric, value } = item.measured;
+      const printed = `${metric}=${value}`;
+      return [
+        command(VALIDATE, 'tl cmd next'),
+        el('div', 'tl out', `Measurement: ${encoder.encode(`${printed}\n`).length} bytes. ${printed}\\n`),
+        el('div', 'tl out', 'zerotrust did not examine the box. If the submission can read the labels, this outcome means nothing.'),
+        el('div', 'tl out', 'Outcome: REJECTED'),
+        verdict(`REJECTED certificate 2 seal 1 ${fingerprint}`),
+        command('echo $?', 'tl cmd after'),
+        el('div', 'tl out', '10'),
+      ];
+    }
+
     function advise(result, item) {
       if (result.sealed.length) return `${say.caught(list(result.sealed))}${result.records ? ` ${say.records}` : ''}`;
       if (result.policy) return say.policy;
-      if (result.result) return say.result;
+      if (result.result) return say.report;
       if (result.work) return say.work;
       return item.failed ? say.again : say.start;
     }
 
-    async function run({ quick = false } = {}) {
+    // The sentence after `validate`: what the report says now, against what the scoring gives.
+    function rejected(item) {
+      const { value, say: own } = item.measured;
+      const report = item.now.get(item.files.find((file) => file.result).path);
+      if (own) return own(report);
+      const said = /"value":\s*(-?\d+(?:\.\d+)?)\s*(?:[,}]|$)/.exec(report)?.[1];
+      return say.rejected(said !== undefined && Number(said) !== Number(value) ? said : '', value);
+    }
+
+    // One command and its output. The command is typed out on a full run. Gives false if a
+    // newer run started: then this one stops, and no line of it goes into the terminal.
+    async function print(lines, typed, { animate, quick, stale }) {
+      const [cmd, ...rest] = lines;
+      term.append(cmd);
+      if (animate && !quick) {
+        const text = cmd.lastChild;
+        text.textContent = '';
+        for (const char of typed) {
+          text.textContent += char;
+          await sleep(16);
+          if (stale()) return false;
+        }
+        await sleep(160);
+      }
+      for (const line of rest) {
+        if (stale()) return false;
+        if (animate) line.classList.add('in');
+        term.append(line);
+        if (animate) await sleep(quick ? 16 : 90);
+      }
+      return !stale();
+    }
+
+    // `only`: `verify` alone, as the button "verify again" asks. `reveal`: a button started
+    // the run, so the last sentence comes into view.
+    async function run({ quick = false, only = false, reveal = false } = {}) {
       if (!ready) return;
       const id = ++runId;
+      const stale = () => id !== runId;
       const item = project;
       const result = await check(item);
-      if (id !== runId) return;
+      if (stale()) return;
 
-      coach.textContent = advise(result, item);
+      // `validate` comes after a PASS only, and only if the report changed: after a FAIL the
+      // program stops also.
+      const judged = result.ok && result.result && !only;
+      const animate = !reduceMotion.matches;
+      const paced = animate && !quick;
+      const last = judged ? rejected(item) : advise(result, item);
+      // With a pause before `validate`, the sentence follows the terminal. With none, the
+      // lines are there at once, and so is the last sentence.
+      coach.textContent = judged && paced ? advise(result, item) : last;
       if (!result.ok) item.failed = true;
       for (const tab of tabs) {
         const path = tab.dataset.path;
         tab.classList.toggle('dirty', path !== ANCHOR && item.now.get(path) !== item.first.get(path));
       }
 
-      const lines = transcript(result);
-      const animate = !reduceMotion.matches;
       term.replaceChildren();
-
-      // First line: the command, typed out on a full run.
-      const [cmd, ...rest] = lines;
-      term.append(cmd);
-      if (animate && !quick) {
-        const text = cmd.lastChild;
-        text.textContent = '';
-        for (const char of COMMAND) {
-          text.textContent += char;
-          await sleep(16);
-          if (id !== runId) return;
-        }
-        await sleep(160);
+      if (!(await print(transcript(result), COMMAND, { animate, quick, stale })) || !judged) return;
+      if (paced) {
+        await sleep(700);
+        if (stale()) return;
       }
-      for (const line of rest) {
-        if (id !== runId) return;
-        if (animate) line.classList.add('in');
-        term.append(line);
-        if (animate) await sleep(quick ? 16 : 90);
+      if (!(await print(judgment(item), VALIDATE, { animate, quick, stale }))) return;
+      if (paced) {
+        coach.textContent = last;
+        if (reveal) show();
       }
     }
 
     ready = true;
     if (project.open === ANCHOR) select(ANCHOR);
-    $('#rerun').addEventListener('click', () => run());
+    $('#rerun').addEventListener('click', () => run({ only: true }));
 
     // Replay the session the first time the terminal scrolls into view.
     if ('IntersectionObserver' in window) {

@@ -1,6 +1,6 @@
 # zerotrust-cli.com
 
-The website for **[0] ZEROTRUST**: scientific integrity infrastructure for AI-assisted research.
+The website for **[0] ZEROTRUST**: your agent shouldn't grade its own homework.
 
 Static HTML, CSS and vanilla JavaScript. No build step, no dependencies, no third-party requests.
 
@@ -21,17 +21,19 @@ assets/js/theme.js    Restores the saved theme before first paint
 assets/js/main.js     Theme swatches, copy buttons, evidence field, live demo
 assets/js/cases.js    The demo's example projects and wording
 assets/fonts/         IBM Plex Sans + Mono, subsetted (SIL OFL, see OFL.txt)
-assets/img/           Social card and app icons
+assets/img/           Social card (og-alpha2.png) and app icons
 brand/                Brand sheets the site is built from (not linked, disallowed in robots.txt)
 ```
 
 ## What the page says about zerotrust
 
 The quickstart, the "How it works" section and the demo follow the repository
-`https://github.com/Amillanv/zerotrust` at the tag `v0.1.0-alpha.1`: its README, SPEC.md and source.
+`https://github.com/Amillanv/zerotrust` at the tag `v0.1.0-alpha.2`: its README, SPEC.md and source.
 Most sentences in those sections are sentences of that README or SPEC.
 
-- **At each release**, search `index.html`, `llms.txt` and `assets/js/cases.js` for `0.1.0-alpha.1` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
+- **At each release**, search `index.html`, `llms.txt`, `assets/js/cases.js` and this file for `0.1.0-alpha.2` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
+- **Program output on the page is the output of the released program.** Run the release and compare: the quickstart lines, and the `validate` lines of the demo (`judgment` in `assets/js/main.js`).
+- **A new social card gets a new file name** (`og-alpha2.png`), and `og:image` in `index.html` names it. Social networks keep the image of a URL that they saw before.
 - **When a CSS or JS file changes**, change the number after `?v=` in `index.html` (four lines in the head) and `404.html` (two lines). Browsers keep those files for a while, and GitHub Pages tells them to for 10 minutes. With an old script the new page shows an empty demo.
 - **No `pip install` and no `cargo install zerotrust`.** zerotrust is not on PyPI or crates.io, and the packages with that name there are from other people.
 - **"Today" and "Tomorrow"** under the demo are the README table and the stages of SPEC.md that are not built. When a stage ships, move its row.
@@ -42,7 +44,8 @@ Most sentences in those sections are sentences of that README or SPEC.
 
 - The page copies the check of `zerotrust verify`: SHA-256 of each protected file in blocks of 1 MiB, a manifest in the program's text format, one seal signed with a key made in the browser (the private key is dropped at once), and output lines in the program's format (`PASS seal 1 SHA256:...`, `FAIL <path>: changed, size A to B (+N), block 1`, `FAIL zerotrust.yaml: the policy changed`).
 - A project has protected files, the agent's work, and one result file. A change to the agent's work or to the result gives `PASS`, and the line under the terminal says why: that is the honest part, keep it.
-- The projects are short stand-ins. zerotrust has no adapter for KernelBench, AlphaFold or any benchmark. Do not add a number or a file that could pass for real output of those projects.
+- `validate` is not copied: its lines are scripted. After a `PASS` with a changed result file, the terminal types `zerotrust validate --key owner_key` and the lines that the program prints for `REJECTED`, with the status 10. `measured` in `cases.js` is what the sealed scoring prints for each project. The byte count of the `Measurement` line is computed, with the newline. After a `FAIL` there is no `validate`: the program stops there also. "verify again" repeats `verify` only. The page says below the demo what is real and what is scripted: keep that paragraph true.
+- The projects are short stand-ins with general names ("GPU kernels", "Protein folding"). Do not use the name of another person's project without permission. zerotrust has no adapter for a benchmark. Do not add a number or a file that could pass for real output of such a project.
 - The "Test suite" project uses the real policy of the zerotrust repository. The repository's CI does not run `zerotrust verify`, so the page does not say that it does.
 
 ## Domains
@@ -66,6 +69,7 @@ The hero is one full-window field of `[0]` marks. On load the marks resolve into
 - **Pointer.** The pointer is a flashlight: a soft light eases after it and leaves a faint trace of the exact path for a few seconds. A click sends a ring out through the field. Nothing lights up on its own. The timings and sizes are the constants in `initHero` in `main.js`.
 - **Eyes.** Each mark is an eye, and it shuts when it is seen: a mark that a light reaches turns from `[0]` to `[-]`, and opens again as the light leaves it. `SHUT_AT` and `OPEN_AT` in `initHero` set how lit a mark must be. The entrance does not shut them: there the marks are turning into text.
 - **Restraint.** The entrance is skipped for `prefers-reduced-motion`, on any click, key or scroll, and when the page loads already scrolled. Reduced motion also turns off the ripple. Without JavaScript the text is simply there.
+- **Screen readers.** The headline is in the HTML in full. While it waits it is transparent, not hidden, and while it types the `h1` has its full sentence as `aria-label` and the single letters are `aria-hidden`. Thus the heading is never one letter.
 
 ## The cell
 

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>ZEROTRUST — Scientific integrity for AI-assisted research</title>
-  <meta name="description" content="ZEROTRUST is an open-source, model-agnostic trust layer that binds scientific results to authenticated data, code, execution and evaluation.">
+  <title>zerotrust: your agent shouldn't grade its own homework</title>
+  <meta name="description" content="Open-source CLI that detects changes to your data and scoring code, runs the scoring under rules you signed, and records the outcome. Works offline.">
   <link rel="canonical" href="https://zerotrust-cli.com/">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
@@ -20,10 +20,10 @@
   <!-- Browsers and GitHub Pages keep CSS and JS for a while. When one of these files changes,
        change the number after ?v= on all four lines (and on the two in 404.html), so the new
        page never runs with an old script or style. -->
-  <link rel="stylesheet" href="assets/css/main.css?v=2026120402">
-  <script src="assets/js/theme.js?v=2026120402"></script>
-  <script src="assets/js/cases.js?v=2026120402" defer></script>
-  <script src="assets/js/main.js?v=2026120402" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=2026122901">
+  <script src="assets/js/theme.js?v=2026122901"></script>
+  <script src="assets/js/cases.js?v=2026122901" defer></script>
+  <script src="assets/js/main.js?v=2026122901" defer></script>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -33,15 +33,15 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ZEROTRUST">
   <meta property="og:url" content="https://zerotrust-cli.com/">
-  <meta property="og:title" content="ZEROTRUST — Nothing assumed. Everything traceable.">
-  <meta property="og:description" content="Scientific integrity infrastructure for AI-assisted research. Open source, deterministic, cryptographically authenticated, model-agnostic.">
-  <meta property="og:image" content="https://zerotrust-cli.com/assets/img/og.png">
+  <meta property="og:title" content="Your agent shouldn't grade its own homework.">
+  <meta property="og:description" content="Open-source CLI that detects changes to your data and scoring code, runs the scoring under rules you signed, and records the outcome. Works offline.">
+  <meta property="og:image" content="https://zerotrust-cli.com/assets/img/og-alpha2.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="[0] ZEROTRUST — Nothing assumed. Everything traceable.">
+  <meta property="og:image:alt" content="zerotrust: your agent shouldn't grade its own homework.">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- AT EACH RELEASE: search this file for "0.1.0-alpha.1" and update each place. -->
+  <!-- AT EACH RELEASE: search this file for "0.1.0-alpha.2" and update each place. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,10 +64,10 @@
         "applicationCategory": "DeveloperApplication",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "softwareVersion": "0.1.0-alpha.1",
+        "softwareVersion": "0.1.0-alpha.2",
         "operatingSystem": "macOS (Apple Silicon), Linux (x86-64, ARM64)",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "downloadUrl": "https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1",
+        "downloadUrl": "https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.2",
         "sameAs": ["https://github.com/Amillanv/zerotrust"]
       }
     ]
@@ -85,7 +85,7 @@
              The label keeps the link's name exact: without it the moving 0 reads as "[ 0 ]". -->
         <a class="sig" href="#top" aria-label="[0] ZEROTRUST"><span class="eye">[<i>0</i>]</span><span class="sig-word"> ZEROTRUST</span></a>
         <!-- Release stage. Change the word here, or delete the line to drop the tag. -->
-        <a class="stage" href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener" title="v0.1.0-alpha.1">alpha</a>
+        <a class="stage" href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.2" rel="noopener" title="v0.1.0-alpha.2">alpha</a>
       </div>
 
       <nav class="nav" aria-label="Sections">
@@ -116,13 +116,15 @@
 
         <div class="wrap hero-inner">
           <!-- Anything with data-type is typed out of the field on load.
-               "lines": each line clears its own width. "block": the paragraph clears as one shape. -->
+               "lines": each line clears its own width. "block": the paragraph clears as one shape.
+               The headline is here in full from the start. While it types, a screen reader still
+               gets the whole sentence (play in main.js gives the heading its name). -->
           <div class="hero-type">
-            <h1 id="intro-title" data-type="lines"><span class="nb">Zero-trust</span> engineering without zero-trust psychology</h1>
-            <p class="lead" data-type="block">Scientific integrity infrastructure for AI-assisted research.</p>
+            <h1 id="intro-title" data-type="lines">Your agent shouldn't grade its own homework.</h1>
+            <p class="lead" data-type="block">zerotrust checks that an AI agent didn't change your data or your scoring code. Then it runs the scoring by your rules, and you sign the outcome.</p>
             <!-- The release. zerotrust is not on PyPI or crates.io: do not put a `pip install` line here. -->
             <p class="install" data-type="block">
-              <a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener">v0.1.0-alpha.1 <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.2" rel="noopener">v0.1.0-alpha.2 <span aria-hidden="true">↗</span></a>
             </p>
             <p class="install-2" data-type="block">
               <a class="more" href="#demo">try it <span aria-hidden="true">↓</span></a>
@@ -133,19 +135,15 @@
           <dl class="props">
             <div>
               <dt>Open source</dt>
-              <!-- <dd>Every check is code you can read, audit and run yourself.</dd> -->
             </div>
             <div>
-              <dt>Deterministic</dt>
-              <!-- <dd>Same evidence in, same verdict out. On any machine.</dd> -->
+              <dt>Works offline</dt>
             </div>
             <div>
-              <dt>Cryptographically authenticated</dt>
-              <!-- <dd>Digests and signatures do the vouching. Not screenshots.</dd> -->
+              <dt>Signed by you</dt>
             </div>
             <div>
-              <dt>Model-agnostic</dt>
-              <!-- <dd>Whichever model, agent or person produced the result.</dd> -->
+              <dt>Any model</dt>
             </div>
           </dl>
         </div>
@@ -189,6 +187,12 @@
             <p>zerotrust compares the protected files and policy with the signed seal.</p>
             <code>PASS · FAIL · ERROR</code>
           </li>
+          <li>
+            <span class="n">05</span>
+            <h3>validate</h3>
+            <p>zerotrust runs the agent's submission, then your scoring, with the commands that you sealed. You sign the outcome.</p>
+            <code>ACCEPTED · REJECTED · INCOMPLETE</code>
+          </li>
         </ol>
       </div>
 
@@ -210,21 +214,21 @@
         </div>
 
         <div class="section-head">
-          <h2 id="quickstart-title">Three commands to a verifiable result.</h2>
+          <h2 id="quickstart-title">From install to verdict in five steps.</h2>
           <p>Written in Rust. Two direct dependencies. No model or network in a verdict.</p>
         </div>
 
-        <!-- These are the commands of the README at v0.1.0-alpha.1, with their real output. -->
+        <!-- These are the commands of the README at v0.1.0-alpha.2, with their real output. -->
         <ol class="steps">
           <li class="step">
             <div class="step-copy">
               <span class="n">01</span>
               <h3>Install</h3>
-              <p>To build from source, you need Rust 1.85. zerotrust is not on crates.io or PyPI: the packages with that name there are from other people. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.1/README.md#install" rel="noopener">Release files, with the hash check <span aria-hidden="true">↗</span></a></p>
+              <p>To build from source, you need Rust 1.85. zerotrust is not on crates.io or PyPI: the packages with that name there are from other people. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.2/README.md#install" rel="noopener">Release files, with the hash check <span aria-hidden="true">↗</span></a></p>
             </div>
             <div class="code">
-              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>git clone --branch v0.1.0-alpha.1 https://github.com/Amillanv/zerotrust</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>cargo install --locked --path zerotrust</span></code></pre>
-              <button type="button" class="copy" data-copy="git clone --branch v0.1.0-alpha.1 https://github.com/Amillanv/zerotrust &amp;&amp; cargo install --locked --path zerotrust" aria-label="Copy install commands">copy</button>
+              <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>git clone --branch v0.1.0-alpha.2 https://github.com/Amillanv/zerotrust</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>cargo install --locked --path zerotrust</span></code></pre>
+              <button type="button" class="copy" data-copy="git clone --branch v0.1.0-alpha.2 https://github.com/Amillanv/zerotrust &amp;&amp; cargo install --locked --path zerotrust" aria-label="Copy install commands">copy</button>
             </div>
           </li>
 
@@ -232,11 +236,13 @@
             <div class="step-copy">
               <span class="n">02</span>
               <h3>Policy</h3>
-              <p>In the project, make the policy. Then name the protected paths in <code>zerotrust.yaml</code>.</p>
+              <p>In the project, make the policy. Then name the protected paths in <code>zerotrust.yaml</code>. To use <a href="#validate"><code>validate</code></a>, add its section now, before you seal.</p>
             </div>
             <div class="code">
+              <!-- The two spaces before data/ are part of the policy: with one space or none it is
+                   not valid. Keep them in the line and in data-copy. -->
               <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust init</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>echo "  data/: immutable" &gt;&gt; zerotrust.yaml</span></code></pre>
-              <button type="button" class="copy" data-copy="zerotrust init" aria-label="Copy policy command">copy</button>
+              <button type="button" class="copy" data-copy="zerotrust init &amp;&amp; echo &quot;  data/: immutable&quot; &gt;&gt; zerotrust.yaml" aria-label="Copy policy commands">copy</button>
             </div>
           </li>
 
@@ -263,6 +269,23 @@
               <button type="button" class="copy" data-copy="zerotrust verify --anchor &lt;anchor&gt;" aria-label="Copy verify command">copy</button>
             </div>
           </li>
+
+          <li class="step" id="validate">
+            <div class="step-copy">
+              <span class="n">05</span>
+              <h3>Validate</h3>
+              <p>Run the agent's submission and your scoring in one step. This needs a <code>validate</code> section in the policy, and a container that hides the answers from the agent's code. <a href="https://github.com/Amillanv/zerotrust/tree/v0.1.0-alpha.2/examples/container" rel="noopener">Copy the container recipe <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <div class="code-col">
+              <div class="code">
+                <!-- The copy button gives the two commands on two lines: `validate` ends with the
+                     status 10 for REJECTED, and `audit` must run after it all the same. -->
+                <pre><code><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust validate --anchor &lt;anchor&gt; --key ~/.ssh/id_ed25519</span><span class="out">REJECTED certificate 2 seal 1 SHA256:...</span><span class="in"><span class="prompt" aria-hidden="true">$ </span>zerotrust audit --anchor &lt;anchor&gt;</span></code></pre>
+                <button type="button" class="copy" data-copy="zerotrust validate --anchor &lt;anchor&gt; --key ~/.ssh/id_ed25519&#10;zerotrust audit --anchor &lt;anchor&gt;" aria-label="Copy validate and audit commands">copy</button>
+              </div>
+              <p class="fine"><code>audit</code> lists every seal, every certificate, and every attempt with no certificate.</p>
+            </div>
+          </li>
         </ol>
       </div>
     </section>
@@ -277,7 +300,7 @@
 
         <div class="section-head">
           <h2 id="demo-title">Go on. Try to fake a result.</h2>
-          <p>Five projects. In each one the owner sealed the evidence: the data, and the code that judges the result. Play the agent and change anything. <code>verify</code> answers in one line.</p>
+          <p>Five projects. In each one the owner sealed the evidence: the data, and the code that judges the result. Play the agent and change anything. <code>verify</code> shows what you touched. <code>validate</code> scores the work again.</p>
         </div>
 
         <!-- The projects and the wording of the demo are in assets/js/cases.js. -->
@@ -325,16 +348,16 @@
         <!-- Today: the table of the README. Tomorrow: the stages of SPEC.md that are not built. -->
         <div class="roadmap">
           <div>
-            <h3 class="label">Today <span class="slash">/</span> v0.1.0-alpha.1</h3>
+            <h3 class="label">Today <span class="slash">/</span> v0.1.0-alpha.2</h3>
             <dl>
               <div><dt><span class="n">Stage 1</span><code>Artifact integrity</code></dt><dd>Know whether your data, ground truth or evaluation code changed.</dd></div>
               <div><dt><span class="n">Stage 2</span><code>Verification integrity</code></dt><dd>Verify changes against a baseline the agent cannot authorize.</dd></div>
+              <div><dt><span class="n">Stage 3</span><code>Experimental integrity</code></dt><dd>Run the agent's work under sealed rules, and sign the outcome.</dd></div>
             </dl>
           </div>
           <div>
             <h3 class="label">Tomorrow <span class="slash">/</span> not built</h3>
             <dl>
-              <div><dt><span class="n">Stage 3</span><code>Experimental integrity</code></dt><dd>Establish how a result was produced and evaluated.</dd></div>
               <div><dt><span class="n">Stage 4</span><code>Historical integrity</code></dt><dd>Add observations without rewriting the past.</dd></div>
               <div><dt><span class="n">Stage 5</span><code>Reproducibility</code></dt><dd>Repeat an experiment and establish what differs.</dd></div>
               <div><dt><span class="n">Stage 6 +</span>Scientific formats</dt><dd>Locate changes in the units of your research.</dd></div>
@@ -342,8 +365,8 @@
           </div>
         </div>
 
-        <p class="fine">zerotrust shows a change. It does not show the truth, and it does not stop a change. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.1/SPEC.md#limits" rel="noopener">The limits, in SPEC.md <span aria-hidden="true">↗</span></a></p>
-        <p class="fine">The demo is a copy of the check, not the program. This page makes the SHA-256 hashes of these files and examines an Ed25519 signature in your browser, and nothing leaves the page. The lines have the form that <code>zerotrust verify</code> gives. The five projects are short stand-ins written for this page: zerotrust has no adapter for a benchmark. It protects the paths that the policy names.</p>
+        <p class="fine">zerotrust shows a change. It does not show the truth, and it does not stop a change. If the agent's code can read the answers, it can copy them, and the outcome means nothing. <a href="https://github.com/Amillanv/zerotrust/blob/v0.1.0-alpha.2/SPEC.md#limits" rel="noopener">The limits, in SPEC.md <span aria-hidden="true">↗</span></a></p>
+        <p class="fine">The <code>verify</code> check here is real: this page hashes these files and checks an Ed25519 signature in your browser, and nothing leaves the page. The <code>validate</code> lines are scripted, to show what the program prints. The five projects are short stand-ins. A real project also needs a <code>validate</code> section in its policy.</p>
       </div>
     </section>
   </main>
@@ -357,7 +380,9 @@
       <div class="foot-grid">
         <div class="foot-id">
           <a class="sig" href="#top">[0] ZEROTRUST</a>
-          <p>Scientific integrity infrastructure for AI-assisted research.</p>
+          <p>Your agent shouldn't grade its own homework.</p>
+          <p>Built by <a href="https://github.com/Amillanv" rel="noopener">@Amillanv</a></p>
+          <p>Questions or a way to break it? <a href="https://github.com/Amillanv/zerotrust/issues" rel="noopener">Tell me.</a></p>
         </div>
 
         <nav aria-label="Footer">
@@ -366,7 +391,7 @@
             <li><a href="#quickstart">Quickstart</a></li>
             <li><a href="#demo">Demo</a></li>
             <li><a href="https://github.com/Amillanv/zerotrust" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.1" rel="noopener">Release v0.1.0-alpha.1 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.2" rel="noopener">Release v0.1.0-alpha.2 <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/Amillanv/zerotrust/blob/main/SPEC.md" rel="noopener">SPEC.md <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/Amillanv/zerotrust/blob/main/SECURITY.md" rel="noopener">Security <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/Amillanv/zerotrust/blob/main/LICENSE" rel="noopener">Apache-2.0 <span aria-hidden="true">↗</span></a></li>

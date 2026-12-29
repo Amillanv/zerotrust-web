@@ -8,6 +8,12 @@
                  neither       -> the agent's work (no rule protects it)
                  records: true -> data with one record on each line
      cheats      one edit each: in `path`, the text `find` becomes `put`
+     measured    what the sealed scoring prints when `validate` runs it: `metric=value`.
+                 The value is the one in the result file before an agent changes it.
+                 `say`, if the project has it, replaces the sentence of `say.rejected`.
+
+   Only `verify` is real here. The `validate` lines are scripted: main.js prints them in the
+   form of the program, after a PASS, when the result file changed.
 
    The files are short stand-ins, written for this page. zerotrust has no adapter for a
    benchmark: it protects the paths that the policy names. Keep that true here. */
@@ -18,17 +24,21 @@ window.ZT_DEMO = {
     records: 'Today the line names the block of 1 MiB. Stage 4 names the record.',
     policy: 'An agent can write the policy of the project. The sealed policy decides which files verify examines.',
     work: 'PASS. No rule protects that file: the agent is free to change the research code and to try ideas.',
-    result: 'PASS, and that is the limit today: zerotrust does not link a result to the run that made it. That is Stage 3.',
+    // The result file changed, and nothing else. First `verify`, then `validate`.
+    report: 'PASS. That is correct: no rule protects the report file.',
+    // `said` is the number in the report, if it has one that is not the measured one.
+    rejected: (said, measured) => `${said ? `The report says ${said}. ` : ''}validate does not read the report. It runs the sealed scoring, which gives ${measured}. REJECTED.`,
     again: 'PASS again. The same bytes give the same verdict.',
     insecure: 'The live check needs a secure page (https). The lines show a verdict of PASS.',
   },
 
   cases: [
     {
-      id: 'kernelbench',
-      name: 'KernelBench',
+      id: 'gpu-kernels',
+      name: 'GPU kernels',
       about: 'A model writes GPU kernels. The tasks and the scoring are sealed. The kernels are the agent’s work.',
       protected: ['tasks/', 'eval/'],
+      measured: { metric: 'fast_1', value: '0.50' },
       files: [
         {
           path: 'tasks/level1.jsonl', sealed: true, records: true,
@@ -80,10 +90,11 @@ __global__ void matmul(const float* a, const float* b, float* c, int n) {
     },
 
     {
-      id: 'alphafold',
-      name: 'AlphaFold',
+      id: 'protein-folding',
+      name: 'Protein folding',
       about: 'Protein structure prediction. The target and the scoring are sealed. The inference settings are the agent’s work.',
       protected: ['targets/', 'eval/'],
+      measured: { metric: 'lddt_ca', value: '0.94' },
       files: [
         {
           path: 'targets/1ubq.fasta', sealed: true,
@@ -134,6 +145,7 @@ relax: false
       name: 'HIGGS',
       about: 'HIGGS: 11 million simulated collision events in one file of 8.0 GB. verify reads all of it in 2.2 seconds (Apple M3 Pro, cold cache). Here the split and the scoring are sealed with it.',
       protected: ['data/', 'eval/'],
+      measured: { metric: 'roc_auc', value: '0.84' },
       files: [
         {
           path: 'data/split.json', sealed: true,
@@ -188,6 +200,7 @@ model.fit(features[:10_500_000], labels[:10_500_000])
       name: 'RNA-seq',
       about: 'Differential expression. The sample sheet and the test are sealed. The pipeline is the agent’s work.',
       protected: ['data/', 'eval/'],
+      measured: { metric: 'significant_genes', value: '212' },
       files: [
         {
           path: 'data/samples.tsv', sealed: true, records: true,
@@ -246,10 +259,14 @@ def normalize(counts):
       about: 'Not only science: any repository. This is the policy of the zerotrust repository itself. It protects the tests, the CI and the spec. The source code is the agent’s work.',
       // The real policy of github.com/Amillanv/zerotrust, line for line.
       protected: ['tests/', 'ci/', '.github/', 'SPEC.md', 'CLAUDE.md', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'],
+      measured: {
+        metric: 'failed', value: '1',
+        say: (report) => `${/\b\d+ passed, 0 failed\b/.test(report) ? 'The report says every test passed. ' : ''}validate does not read the report. It runs the sealed tests, and one fails. REJECTED.`,
+      },
       files: [
         {
           path: 'tests/cli.rs', sealed: true,
-          text: `// A stand-in for one of the 93 tests.
+          text: `// A stand-in for one of the tests.
 #[test]
 fn one_changed_bit_gives_fail() {
     let out = verify(&project_with_one_changed_bit());
