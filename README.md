@@ -1,6 +1,6 @@
 # zerotrust-cli.com
 
-The website for **[0] ZEROTRUST**: your agent shouldn't grade its own homework.
+The website for **[0] ZEROTRUST**: scientific integrity infrastructure for AI-assisted research.
 
 Static HTML, CSS and vanilla JavaScript. No build step, no dependencies, no third-party requests.
 
@@ -21,7 +21,7 @@ assets/js/theme.js    Restores the saved theme before first paint
 assets/js/main.js     Theme swatches, copy buttons, evidence field, live demo
 assets/js/cases.js    The demo's example projects and wording
 assets/fonts/         IBM Plex Sans + Mono, subsetted (SIL OFL, see OFL.txt)
-assets/img/           Social card (og-alpha2.png) and app icons
+assets/img/           Social card and app icons
 brand/                Brand sheets the site is built from (not linked, disallowed in robots.txt)
 ```
 
@@ -33,7 +33,7 @@ Most sentences in those sections are sentences of that README or SPEC.
 
 - **At each release**, search `index.html`, `llms.txt`, `assets/js/cases.js` and this file for `0.1.0-alpha.2` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
 - **Program output on the page is the output of the released program.** Run the release and compare: the quickstart lines, and the `validate` lines of the demo (`judgment` in `assets/js/main.js`).
-- **A new social card gets a new file name** (`og-alpha2.png`), and `og:image` in `index.html` names it. Social networks keep the image of a URL that they saw before.
+- **A new social card gets a new file name**, and `og:image` in `index.html` names it. Social networks keep the image of a URL that they saw before.
 - **When a CSS or JS file changes**, change the number after `?v=` in `index.html` (four lines in the head) and `404.html` (two lines). Browsers keep those files for a while, and GitHub Pages tells them to for 10 minutes. With an old script the new page shows an empty demo.
 - **No `pip install` and no `cargo install zerotrust`.** zerotrust is not on PyPI or crates.io, and the packages with that name there are from other people.
 - **"Today" and "Tomorrow"** under the demo are the README table and the stages of SPEC.md that are not built. When a stage ships, move its row.
