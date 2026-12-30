@@ -6,7 +6,7 @@ zerotrust is a small command-line program (Rust, Apache-2.0). The owner names th
 
 `zerotrust validate` runs the agent's submission, then the owner's scoring, with the commands of the sealed policy. The owner signs the outcome: `ACCEPTED` (status 0), `REJECTED` (status 10) or `INCOMPLETE` (status 11). `zerotrust audit` lists every seal, every certificate, and every attempt with no certificate.
 
-Current release: v0.1.0-alpha.2, a pre-release. No independent person examined the code.
+Current release: v0.1.0-alpha.3, a pre-release. No independent person examined the code.
 
 ## What it does not do today
 
@@ -19,7 +19,7 @@ Current release: v0.1.0-alpha.2, a pre-release. No independent person examined t
 
 zerotrust is not on crates.io or PyPI: the packages with that name there are from other people. Use a release file, or build from source with Rust 1.85:
 
-    git clone --branch v0.1.0-alpha.2 https://github.com/Amillanv/zerotrust
+    git clone --branch v0.1.0-alpha.3 https://github.com/Amillanv/zerotrust
     cargo install --locked --path zerotrust
 
 ## Use
@@ -35,4 +35,4 @@ zerotrust is not on crates.io or PyPI: the packages with that name there are fro
 
 - [Home](https://zerotrust-cli.com/): how it works, the quickstart, and a demo of `verify` that runs in the browser. The `validate` lines of the demo are scripted.
 - [Repository](https://github.com/Amillanv/zerotrust): the code, README, SPEC.md, CHANGELOG.md and SECURITY.md.
-- [Release v0.1.0-alpha.2](https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.2): files for macOS on Apple Silicon and for Linux.
+- [Release v0.1.0-alpha.3](https://github.com/Amillanv/zerotrust/releases/tag/v0.1.0-alpha.3): files for macOS on Apple Silicon and for Linux.

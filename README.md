@@ -28,10 +28,10 @@ brand/                Brand sheets the site is built from (not linked, disallowe
 ## What the page says about zerotrust
 
 The quickstart, the "How it works" section and the demo follow the repository
-`https://github.com/Amillanv/zerotrust` at the tag `v0.1.0-alpha.2`: its README, SPEC.md and source.
+`https://github.com/Amillanv/zerotrust` at the tag `v0.1.0-alpha.3`: its README, SPEC.md and source.
 Most sentences in those sections are sentences of that README or SPEC.
 
-- **At each release**, search `index.html`, `llms.txt`, `assets/js/cases.js` and this file for `0.1.0-alpha.2` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
+- **At each release**, search `index.html`, `llms.txt`, `assets/js/cases.js` and this file for `0.1.0-alpha.3` and update each place: the header tag, the hero line, the JSON-LD block, the quickstart, the "Today" label and the footer.
 - **Program output on the page is the output of the released program.** Run the release and compare: the quickstart lines, and the `validate` lines of the demo (`judgment` in `assets/js/main.js`).
 - **A new social card gets a new file name**, and `og:image` in `index.html` names it. Social networks keep the image of a URL that they saw before.
 - **When a CSS or JS file changes**, change the number after `?v=` in `index.html` (four lines in the head) and `404.html` (two lines). Browsers keep those files for a while, and GitHub Pages tells them to for 10 minutes. With an old script the new page shows an empty demo.
